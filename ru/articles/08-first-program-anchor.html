@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ваша первая программа на Anchor · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/08-first-program-anchor.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/08-first-program-anchor.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/08-first-program-anchor.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="08">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/08-first-program-anchor.txt</p>
+      <h1>Ваша первая программа на Anchor</h1>
+      <p class="lead">В этом практическом руководстве вы напишете маленькую программу для Solana — счётчик, который каждый пользователь может увеличивать. Вы протестируете её на своём компьютере, разместите в devnet и вызовете из терминала. Каждая часть кода объяснена, поэтому знать Rust заранее не нужно.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>средний</li>
+        <li><span class="k">что нужно знать</span>терминал в Linux, macOS или Windows с WSL</li>
+        <li><span class="k">время</span>~30 мин</li>
+        <li><span class="k">инструменты</span>Anchor 1.2.2, Solana CLI, Node.js</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="что мы делаем"><span class="n">01</span>Что мы будем делать</h2>
+      <p>У программы две инструкции. <code>initialize</code> создаёт счётчик для пользователя, который её вызвал, со значением ноль, а <code>increment</code> прибавляет к нему единицу. У каждого пользователя свой счётчик. Он хранится в аккаунте, адрес которого — это PDA, вычисленный из слова <code>"counter"</code> и адреса кошелька пользователя. Так любой может найти счётчик пользователя, а увеличить его может только этот пользователь.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 232" role="img" aria-labelledby="f81-t"><title id="f81-t">Вы вызываете программу-счётчик. initialize создаёт ваш аккаунт-счётчик — PDA от counter и адреса вашего кошелька, а increment прибавляет к нему единицу.</title><defs><marker id="f81-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f81-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f81-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="box" x="8" y="92" width="140" height="64"/><text class="t-hi" x="20" y="122.0">ВЫ</text><text class="t-dim" x="20" y="140.0">кошелёк</text><rect class="box" x="236" y="30" width="230" height="188"/><text class="t-hi " x="248" y="54">ПРОГРАММА-СЧЁТЧИК</text><line class="sep" x1="236" y1="64" x2="466" y2="64"/><text x="248" y="86">initialize</text><text x="248" y="108">создаёт ваш счётчик</text><text x="248" y="130"></text><text x="248" y="152">increment</text><text x="248" y="174">прибавляет 1</text><rect class="box" x="530" y="76" width="182" height="96"/><text class="t-hi " x="542" y="100">ВАШ СЧЁТЧИК</text><line class="sep" x1="530" y1="110" x2="712" y2="110"/><text x="542" y="132">count: 0 → 1 → 2</text><path class="ln-fg" d="M148,124 H235" marker-end="url(#f81-fg)"/><text class="t-dim" x="192" y="116" text-anchor="middle">вызывает</text><path class="ln" d="M466,124 H529" marker-end="url(#f81-am)"/><text class="t-am" x="498" y="116" text-anchor="middle">пишет</text><text class="t-dim" x="621" y="196" text-anchor="middle">PDA от</text><text class="t-dim" x="621" y="214" text-anchor="middle">["counter", wallet]</text></svg>
+        </div>
+        <figcaption>рис. 1: что мы делаем.</figcaption>
+      </figure>
+
+      <p>Мы будем использовать <strong>Anchor</strong> — самый популярный фреймворк для программ Solana. Он пишет за вас большую часть повторяющегося кода, особенно проверки аккаунтов, которые получает каждая инструкция. И в нём есть команды, чтобы собрать, протестировать и разместить программу.</p>
+
+      <h2 id="s2" data-short="установка"><span class="n">02</span>Установите инструменты</h2>
+      <p>В документации Solana есть одна команда, которая ставит всё нужное: Rust, Solana CLI, Anchor, Surfpool (локальную сеть Solana для тестов), Node.js и Yarn. В Windows запускайте её внутри WSL.</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>curl --proto '=https' --tlsv1.2 -sSfL https://solana-install.solana.workers.dev | bash</pre></div>
+      <p>Когда она закончит, закройте терминал, откройте новый и проверьте версии:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>anchor --version
+solana --version</pre></div>
+      <p>В этом руководстве используется Anchor 1.2.2. Если у вас другая версия 1.x, шаги тоже должны работать. Если у вас старая версия, например 0.31 или 0.32, обновите её, потому что шаблоны проектов изменились в версии 1.0.</p>
+      <p>Ещё вам нужен кошелёк с небольшим количеством SOL в devnet. Если его нет, создайте его и попросите тестовые SOL:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana-keygen new
+solana config set --url devnet
+solana airdrop 2</pre></div>
+      <div class="note">
+        <span class="t">[i] если airdrop не работает</span>
+        <p>Кран (faucet) devnet ограничивает число запросов. Тогда используйте веб-кран <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>. Для размещения в разделе 07 вам понадобится около 2 SOL.</p>
+      </div>
+
+      <h2 id="s3" data-short="создать проект"><span class="n">03</span>Создайте проект</h2>
+      <p>Anchor создаёт всю структуру проекта одной командой:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>anchor init counter --template single --test-template mocha
+cd counter</pre></div>
+      <p>Две опции нужны, чтобы первый проект был простым. <code>--template single</code> кладёт всю программу в один файл, его легче читать сверху вниз. <code>--test-template mocha</code> пишет тест на TypeScript, поэтому один и тот же файл может тестировать программу на вашем компьютере, а потом вызывать её в devnet.</p>
+
+      <div class="code">
+        <div class="label"><span>дерево проекта</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>counter/
+├── Anchor.toml              ← настройки проекта: сеть, кошелёк, ID программы
+├── programs/
+│   └── counter/
+│       └── src/
+│           └── lib.rs       ← программа, этот файл вы будете менять
+├── tests/
+│   └── counter.ts           ← тест на TypeScript
+├── target/
+│   └── deploy/
+│       └── counter-keypair.json   ← пара ключей адреса программы
+├── migrations/              ← необязательные скрипты после размещения
+├── app/                     ← пусто, для будущего веб-приложения
+├── Cargo.toml               ← рабочее пространство Rust
+├── package.json             ← зависимости JavaScript для теста
+├── rust-toolchain.toml      ← версия Rust для этого проекта
+├── security.json            ← контакты, которые публикуют с программой
+└── tsconfig.json            ← настройки TypeScript</pre>
+      </div>
+
+      <p>Чаще всего вы будете трогать только два файла: <code>lib.rs</code> — программу и <code>counter.ts</code> — тест. Стоит сказать и о файле <code>counter-keypair.json</code>. В нём пара ключей для адреса вашей программы, и Anchor использует её для размещения. Храните его так же, как кошелёк.</p>
+
+      <h2 id="s4" data-short="программа"><span class="n">04</span>Программа по частям</h2>
+      <p>В проекте уже есть пример счётчика, но немного сложнее. Замените всё содержимое <code>programs/counter/src/lib.rs</code> этой версией:</p>
+
+      <div class="code">
+        <div class="label"><span>rust · programs/counter/src/lib.rs</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>use anchor_lang::prelude::*;
+
+declare_id!(&quot;2StLTr1uGxrDZfuwsASgfCY3toAVWwju6eWNsePBFsD5&quot;);
+
+#[program]
+pub mod counter {
+    use super::*;
+
+    pub fn initialize(ctx: Context&lt;Initialize&gt;) -&gt; Result&lt;()&gt; {
+        ctx.accounts.counter.count = 0;
+        msg!(&quot;Counter created for {}&quot;, ctx.accounts.user.key());
+        Ok(())
+    }
+
+    pub fn increment(ctx: Context&lt;Increment&gt;) -&gt; Result&lt;()&gt; {
+        ctx.accounts.counter.count += 1;
+        msg!(&quot;Counter is now {}&quot;, ctx.accounts.counter.count);
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct Initialize&lt;&#x27;info&gt; {
+    #[account(mut)]
+    pub user: Signer&lt;&#x27;info&gt;,
+    #[account(
+        init,
+        payer = user,
+        space = 8 + Counter::INIT_SPACE,
+        seeds = [b&quot;counter&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub counter: Account&lt;&#x27;info, Counter&gt;,
+    pub system_program: Program&lt;&#x27;info, System&gt;,
+}
+
+#[derive(Accounts)]
+pub struct Increment&lt;&#x27;info&gt; {
+    pub user: Signer&lt;&#x27;info&gt;,
+    #[account(
+        mut,
+        seeds = [b&quot;counter&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub counter: Account&lt;&#x27;info, Counter&gt;,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct Counter {
+    pub count: u64,
+}</pre>
+      </div>
+
+      <div class="note warn">
+        <span class="t">[!] сохраните свой ID программы</span>
+        <p>Перед заменой файла скопируйте адрес внутри <code>declare_id!</code> из оригинала и вставьте его в новую версию. У каждого проекта он свой, поэтому ваш не совпадёт с тем, что здесь. Если вы его потеряли, запустите <code>anchor keys sync</code> — команда запишет правильный адрес обратно в файл.</p>
+      </div>
+
+      <p>Теперь разберём её по пяти частям.</p>
+
+      <h3>1. Адрес</h3>
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>use anchor_lang::prelude::*;
+
+declare_id!(&quot;2StLTr1uGxrDZfuwsASgfCY3toAVWwju6eWNsePBFsD5&quot;);</pre>
+      </div>
+      <p>Первая строка импортирует всё, что даёт Anchor. <code>declare_id!</code> задаёт адрес программы — тот, который хранится в <code>counter-keypair.json</code>. Anchor использует его, чтобы проверить, что программа работает по ожидаемому адресу.</p>
+
+      <h3>2. Инструкции</h3>
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[program]
+pub mod counter {
+    use super::*;
+
+    pub fn initialize(ctx: Context&lt;Initialize&gt;) -&gt; Result&lt;()&gt; {
+        ctx.accounts.counter.count = 0;
+        msg!(&quot;Counter created for {}&quot;, ctx.accounts.user.key());
+        Ok(())
+    }
+
+    pub fn increment(ctx: Context&lt;Increment&gt;) -&gt; Result&lt;()&gt; {
+        ctx.accounts.counter.count += 1;
+        msg!(&quot;Counter is now {}&quot;, ctx.accounts.counter.count);
+        Ok(())
+    }
+}</pre>
+      </div>
+      <p>Модуль с пометкой <code>#[program]</code> содержит инструкции, и каждая <code>pub fn</code> становится инструкцией, которую может вызвать любой. Обе получают <code>ctx</code> — контекст с аккаунтами, с которыми работает инструкция, и обе возвращают <code>Ok(())</code>, когда всё прошло хорошо. <code>msg!</code> пишет строку в логи транзакции — те же логи, которые показывает эксплорер.</p>
+      <p>Заметьте, как мало делают инструкции: одна ставит число в ноль, другая прибавляет единицу. Вся работа по созданию аккаунта и проверке, что он правильный, происходит в следующих двух частях.</p>
+
+      <h3>3. Аккаунты для initialize</h3>
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[derive(Accounts)]
+pub struct Initialize&lt;&#x27;info&gt; {
+    #[account(mut)]
+    pub user: Signer&lt;&#x27;info&gt;,
+    #[account(
+        init,
+        payer = user,
+        space = 8 + Counter::INIT_SPACE,
+        seeds = [b&quot;counter&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub counter: Account&lt;&#x27;info, Counter&gt;,
+    pub system_program: Program&lt;&#x27;info, System&gt;,
+}</pre>
+      </div>
+      <p>Структура с пометкой <code>#[derive(Accounts)]</code> перечисляет аккаунты, которые нужны инструкции. Атрибуты у каждого аккаунта говорят Anchor, что проверить до запуска кода:</p>
+      <ul>
+        <li><code>user</code> — это <code>Signer</code>: транзакцию должен подписать этот кошелёк. Он помечен <code>mut</code>, потому что его баланс меняется, когда он платит за новый аккаунт.</li>
+        <li><code>counter</code> создаётся через <code>init</code>, платит за него пользователь (<code>payer = user</code>), места в нём <code>space</code> байт, а адрес — PDA, вычисленный из <code>seeds</code>. <code>bump</code> просит Anchor найти bump, с которым адрес будет правильным.</li>
+        <li><code>system_program</code> нужен, потому что создавать аккаунты — работа System Program, и Anchor вызывает её за вас.</li>
+      </ul>
+
+      <h3>4. Аккаунты для increment</h3>
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[derive(Accounts)]
+pub struct Increment&lt;&#x27;info&gt; {
+    pub user: Signer&lt;&#x27;info&gt;,
+    #[account(
+        mut,
+        seeds = [b&quot;counter&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub counter: Account&lt;&#x27;info, Counter&gt;,
+}</pre>
+      </div>
+      <p>Здесь <code>counter</code> не создаётся, а меняется, поэтому он помечен <code>mut</code>. В seeds есть адрес подписанта — именно это гарантирует, что каждый пользователь может увеличивать только свой счётчик. Если кто-то передаст чужой счётчик, Anchor вычислит PDA из адреса подписанта, увидит, что он не совпадает, и отклонит транзакцию ещё до запуска <code>increment</code>.</p>
+
+      <h3>5. Данные</h3>
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[account]
+#[derive(InitSpace)]
+pub struct Counter {
+    pub count: u64,
+}</pre>
+      </div>
+      <p><code>#[account]</code> определяет, что хранит аккаунт-счётчик: одно число <code>count</code> типа <code>u64</code> — целое число без знака размером 8 байт. <code>InitSpace</code> считает этот размер за вас, и отсюда берётся <code>space</code> в части 3:</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 172" role="img" aria-labelledby="f82-t"><title id="f82-t">Аккаунт-счётчик хранит 16 байт: 8 байт дискриминатора, который добавляет Anchor, и 8 байт для числа.</title><defs><marker id="f82-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f82-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f82-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="24" y="18">16 байт данных в вашем аккаунте-счётчике</text><rect class="cell" x="24" y="28" width="40" height="40"/><text class="t-dim" x="44.0" y="53" text-anchor="middle">0</text><rect class="cell" x="64" y="28" width="40" height="40"/><text class="t-dim" x="84.0" y="53" text-anchor="middle">1</text><rect class="cell" x="104" y="28" width="40" height="40"/><text class="t-dim" x="124.0" y="53" text-anchor="middle">2</text><rect class="cell" x="144" y="28" width="40" height="40"/><text class="t-dim" x="164.0" y="53" text-anchor="middle">3</text><rect class="cell" x="184" y="28" width="40" height="40"/><text class="t-dim" x="204.0" y="53" text-anchor="middle">4</text><rect class="cell" x="224" y="28" width="40" height="40"/><text class="t-dim" x="244.0" y="53" text-anchor="middle">5</text><rect class="cell" x="264" y="28" width="40" height="40"/><text class="t-dim" x="284.0" y="53" text-anchor="middle">6</text><rect class="cell" x="304" y="28" width="40" height="40"/><text class="t-dim" x="324.0" y="53" text-anchor="middle">7</text><rect class="cell f" x="344" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="364.0" y="53" text-anchor="middle">8</text><rect class="cell f" x="384" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="404.0" y="53" text-anchor="middle">9</text><rect class="cell f" x="424" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="444.0" y="53" text-anchor="middle">10</text><rect class="cell f" x="464" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="484.0" y="53" text-anchor="middle">11</text><rect class="cell f" x="504" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="524.0" y="53" text-anchor="middle">12</text><rect class="cell f" x="544" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="564.0" y="53" text-anchor="middle">13</text><rect class="cell f" x="584" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="604.0" y="53" text-anchor="middle">14</text><rect class="cell f" x="624" y="28" width="40" height="40" style="stroke:var(--amber)"/><text class="t-dim" x="644.0" y="53" text-anchor="middle">15</text><path class="ax" d="M24,78 V84 H344 V78"/><path class="ax" d="M344,78 V84 H664 V78"/><text x="184" y="104" text-anchor="middle">дискриминатор</text><text class="t-dim" x="184" y="122" text-anchor="middle">добавляет Anchor: «это Counter»</text><text class="t-am" x="504" y="104" text-anchor="middle">count (u64)</text><text class="t-dim" x="504" y="122" text-anchor="middle">ваше число</text><text x="360" y="160" text-anchor="middle">space = 8 + Counter::INIT_SPACE = 8 + 8 = 16 байт</text></svg>
+        </div>
+        <figcaption>рис. 2: данные внутри аккаунта-счётчика.</figcaption>
+      </figure>
+
+      <p>Первые 8 байт — это <strong>дискриминатор</strong> (discriminator), фиксированное значение, которое Anchor пишет в начало каждого аккаунта, который создаёт. Так он может узнать, какие данные хранит аккаунт. Поэтому <code>space</code> всегда равен <code>8 +</code> размер ваших данных.</p>
+
+      <h2 id="s5" data-short="тест"><span class="n">05</span>Тест</h2>
+      <p>Замените содержимое <code>tests/counter.ts</code> этим:</p>
+
+      <div class="code">
+        <div class="label"><span>typescript · tests/counter.ts</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>import * as anchor from &quot;@anchor-lang/core&quot;;
+import { Program } from &quot;@anchor-lang/core&quot;;
+import { Counter } from &quot;../target/types/counter&quot;;
+
+describe(&quot;counter&quot;, () =&gt; {
+  const provider = anchor.AnchorProvider.env();
+  anchor.setProvider(provider);
+  const program = anchor.workspace.counter as Program&lt;Counter&gt;;
+
+<span class="c">  // Адрес счётчика этого кошелька: PDA от [&quot;counter&quot;, wallet]</span>
+  const [counter] = anchor.web3.PublicKey.findProgramAddressSync(
+    [Buffer.from(&quot;counter&quot;), provider.wallet.publicKey.toBuffer()],
+    program.programId
+  );
+
+  it(&quot;creates and increments the counter&quot;, async () =&gt; {
+<span class="c">    // Создаём счётчик только в первый раз</span>
+    const existing = await program.account.counter.fetchNullable(counter);
+    if (!existing) {
+      const tx = await program.methods.initialize().accountsPartial({ counter }).rpc();
+      console.log(&quot;    initialize:&quot;, tx);
+    }
+
+    const tx = await program.methods.increment().accountsPartial({ counter }).rpc();
+    console.log(&quot;    increment: &quot;, tx);
+
+    const account = await program.account.counter.fetch(counter);
+    console.log(&quot;    counter:   &quot;, counter.toBase58());
+    console.log(&quot;    count:     &quot;, account.count.toString());
+  });
+});</pre>
+      </div>
+
+      <p>Читаем сверху:</p>
+      <ul>
+        <li><code>AnchorProvider.env()</code> загружает сеть и кошелёк из <code>Anchor.toml</code> и командной строки, поэтому один и тот же тест работает на вашем компьютере или в devnet.</li>
+        <li><code>anchor.workspace.counter</code> даёт вам клиент для программы. Он сделан из её IDL — описания инструкций и аккаунтов, которое Anchor создаёт при сборке.</li>
+        <li><code>findProgramAddressSync</code> вычисляет PDA счётчика с теми же seeds, что и программа.</li>
+        <li>Тест создаёт счётчик, только если его ещё нет, увеличивает его и печатает значение. Передавать <code>user</code> не нужно: Anchor сам подставляет ваш кошелёк в аккаунты-подписанты.</li>
+      </ul>
+
+      <h2 id="s6" data-short="сборка и тест"><span class="n">06</span>Соберите и протестируйте на своём компьютере</h2>
+      <p>Соберите программу и запустите тест:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>anchor build
+anchor test</pre></div>
+      <p><code>anchor build</code> компилирует программу в <code>target/deploy/counter.so</code> и создаёт её IDL. Потом <code>anchor test</code> запускает локальную сеть, размещает в ней программу, запускает тест и выключает сеть. Первая сборка занимает несколько минут, потому что скачивает и компилирует зависимости.</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 1</span><span>пример вывода</span></div>
+<pre><span class="pr">$</span> <span class="cmd">anchor test</span>
+<span class="pr">…сборка, запуск локальной сети и размещение…</span>
+
+  counter
+    initialize: 3Jx8kR2v…Wq2P
+    increment:  5Tn1aHc9…Vb7c
+    counter:    2GUZnNiyErGJRXUCzG7DPZ45YEkPEWt1o75hoZrJXprM
+    count:      <span class="hl">1</span>                      <span class="ann">← initialize дал 0, increment сделал 1</span>
+    ✔ creates and increments the counter (1250ms)
+
+
+  <span class="hl">1 passing</span> (1s)</pre>
+        <figcaption>тест в локальной сети. Ваши подписи и адреса будут другими.</figcaption>
+      </figure>
+
+      <div class="note">
+        <span class="t">[i] об этих экранах</span>
+        <p>Экраны в этом руководстве показывают пример вывода в формате Anchor 1.2.2. Ваши адреса, подписи и время будут другими, и Anchor может печатать несколько лишних строк, пока собирает программу и запускает сеть.</p>
+      </div>
+
+      <h2 id="s7" data-short="размещение"><span class="n">07</span>Разместите в devnet</h2>
+      <p>Размещение (deploy) копирует скомпилированную программу в сеть, где она лежит в аккаунте по адресу вашей программы. Этому аккаунту нужен возвращаемый депозит, который зависит от размера программы. Поэтому проверьте, что у вас есть минимум 2 SOL в devnet:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana balance
+anchor deploy --provider.cluster devnet</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 2</span><span>пример вывода</span></div>
+<pre><span class="pr">$</span> <span class="cmd">anchor deploy --provider.cluster devnet</span>
+Deploying cluster: https://api.devnet.solana.com
+Upgrade authority: /home/you/.config/solana/id.json   <span class="ann">← ваш кошелёк может её обновлять</span>
+Deploying program "counter"...
+Program path: /home/you/counter/target/deploy/counter.so...
+<span class="pr">…загрузка программы…</span>
+Program ID: <span class="hl">2StLTr1uGxrDZfuwsASgfCY3toAVWwju6eWNsePBFsD5</span>
+✓ Idl metadata created/updated
+<span class="hl">Deploy success</span></pre>
+        <figcaption>размещение в devnet, сокращено. Ваш ID программы будет другим.</figcaption>
+      </figure>
+
+      <p><code>Program ID</code> — это адрес вашей программы в devnet. Upgrade authority — ваш кошелёк, поэтому потом вы сможете размещать новые версии кода по тому же адресу. Ещё Anchor публикует IDL, чтобы эксплореры и другие приложения могли читать аккаунты вашей программы.</p>
+
+      <h2 id="s8" data-short="вызов"><span class="n">08</span>Вызовите её в devnet</h2>
+      <p>Тест, который вы написали, — это ещё и способ вызвать программу. Запустите его в devnet и скажите Anchor пропустить сборку, размещение и локальную сеть:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>anchor test --skip-build --skip-deploy --skip-local-validator --provider.cluster devnet</pre></div>
+      <p>Запустите ту же команду второй раз:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 3</span><span>пример вывода</span></div>
+<pre><span class="pr">$</span> <span class="cmd">anchor test --skip-build --skip-deploy --skip-local-validator --provider.cluster devnet</span>
+
+  counter
+    initialize: 4bQw7uNe…Ls3T
+    increment:  2HfZp6Ka…Dq8e
+    counter:    2GUZnNiyErGJRXUCzG7DPZ45YEkPEWt1o75hoZrJXprM
+    count:      <span class="hl">1</span>
+    ✔ creates and increments the counter (3104ms)
+
+  1 passing (3s)
+
+<span class="pr">$</span> <span class="cmd">anchor test --skip-build --skip-deploy --skip-local-validator --provider.cluster devnet</span>
+
+  counter
+    increment:  6YcAe1Mz…Pt4K                 <span class="ann">← нет initialize: счётчик уже есть</span>
+    counter:    2GUZnNiyErGJRXUCzG7DPZ45YEkPEWt1o75hoZrJXprM
+    count:      <span class="hl">2</span>
+    ✔ creates and increments the counter (1987ms)
+
+  1 passing (2s)</pre>
+        <figcaption>два вызова программы в devnet: число продолжает расти.</figcaption>
+      </figure>
+
+      <p>Первый запуск создаёт ваш счётчик и оставляет в нём 1. Второй находит его, пропускает <code>initialize</code> и оставляет 2. Каждый запуск отправляет настоящие транзакции в devnet, и счётчик сохраняет значение между ними, потому что живёт в аккаунте в сети, а не на вашем компьютере.</p>
+
+      <h2 id="s9" data-short="эксплорер"><span class="n">09</span>Посмотрите в эксплорере</h2>
+      <p>Откройте вашу программу и ваш счётчик в эксплорере. Замените адреса на те, что в вашем выводе:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>https://explorer.solana.com/address/&lt;PROGRAM_ID&gt;?cluster=devnet
+https://explorer.solana.com/address/&lt;COUNTER_ADDRESS&gt;?cluster=devnet</pre></div>
+      <p>На странице программы видно, что это исполняемый аккаунт, а upgrade authority — ваш кошелёк. Там же список всех транзакций, которые её вызывали. На странице счётчика вы увидите, что его владелец — ваша программа и что в нём 16 байт данных. Эксплореры, которые читают IDL, опубликованный Anchor, могут сразу показать и расшифрованное число.</p>
+
+      <h2 id="s10" data-short="уборка"><span class="n">10</span>Уборка</h2>
+      <p>Когда программа вам больше не нужна, её можно закрыть и вернуть депозит:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>solana program close &lt;PROGRAM_ID&gt; --bypass-warning</pre></div>
+      <div class="note crit">
+        <span class="t">[!] закрытие навсегда</span>
+        <p>Закрытую программу нельзя снова разместить по тому же адресу. В devnet это значит только, что для следующего размещения нужен новый адрес. Но в mainnet это нельзя отменить.</p>
+      </div>
+
+      <h2 id="s11" data-short="итог"><span class="n">11</span>Итог</h2>
+      <p>Вы написали программу с двумя инструкциями, определили, какие аккаунты нужны каждой и что должен проверить Anchor, сохранили данные каждого пользователя в PDA, всё протестировали на своём компьютере и тем же тестом вызвали программу в devnet.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Команда</th><th>Что делает</th></tr></thead>
+        <tbody>
+          <tr><td><code>anchor init</code></td><td>Создаёт новый проект.</td></tr>
+          <tr><td><code>anchor build</code></td><td>Компилирует программу и создаёт её IDL.</td></tr>
+          <tr><td><code>anchor test</code></td><td>Собирает, запускает локальную сеть, размещает и запускает тесты.</td></tr>
+          <tr><td><code>anchor deploy</code></td><td>Размещает программу в сети из <code>--provider.cluster</code>.</td></tr>
+          <tr><td><code>anchor keys sync</code></td><td>Записывает настоящий адрес программы в <code>declare_id!</code>.</td></tr>
+          <tr><td><code>solana program close</code></td><td>Закрывает программу и возвращает её депозит.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="tbl"><table>
+        <thead><tr><th>В коде</th><th>Что значит</th></tr></thead>
+        <tbody>
+          <tr><td><code>#[program]</code></td><td>Модуль, функции которого — это инструкции.</td></tr>
+          <tr><td><code>#[derive(Accounts)]</code></td><td>Аккаунты, которые получает инструкция, и что проверять у каждого.</td></tr>
+          <tr><td><code>#[account]</code></td><td>Данные, которые хранит аккаунт.</td></tr>
+          <tr><td><code>init, payer, space</code></td><td>Создать аккаунт, кто платит депозит и какого он размера.</td></tr>
+          <tr><td><code>seeds, bump</code></td><td>Аккаунт — это PDA от этих seeds.</td></tr>
+          <tr><td><code>Signer</code></td><td>Аккаунт должен был подписать транзакцию.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://solana.com/docs/intro/installation" target="_blank" rel="noopener">Solana: установка</a></li>
+        <li><a href="https://v2.anchor-lang.com/docs/v1/get-started/" target="_blank" rel="noopener">Anchor: начало работы (v1)</a></li>
+        <li><a href="https://www.anchor-lang.com/docs/updates/release-notes/1-0-0" target="_blank" rel="noopener">Anchor: что нового в 1.0</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

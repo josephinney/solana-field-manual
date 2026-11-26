@@ -8,6 +8,14 @@ Short technical guides about Solana for people starting from zero.
 
 > Educational content. This is not financial advice and is not affiliated with the Solana Foundation.
 
+## Languages
+
+| Language | Address | Status |
+|---|---|---|
+| English | https://josephinney.github.io/solana-field-manual/ | original |
+| Русский | https://josephinney.github.io/solana-field-manual/ru/ | in sync with the English version of 27 Nov 2026 |
+
+
 ## What it covers
 
 | # | Guide |

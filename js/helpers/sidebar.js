@@ -1,5 +1,6 @@
-/* sidebar.js: builds the sidebar (site name, clock, index)
-   from data/articles.js and marks the current page. */
+/* sidebar.js: builds the sidebar (site name, clock, language selector, index)
+   from data/articles.js and marks the current page.
+   Its labels come from data/i18n.js through FM.lang.t(). */
 window.FM = window.FM || {};
 
 FM.sidebar = {
@@ -14,14 +15,14 @@ FM.sidebar = {
     if (!el || !site) return;
 
     const items = [
-      { key: 'home', label: 'home', href: `${root}index.html` },
+      { key: 'home', label: FM.lang.t('home'), href: `${root}index.html` },
       ...site.articles.map((a) => ({
         key: a.id,
         label: `${a.id} ${a.nav}`,
         href: root + a.file,
         locked: a.status !== 'published'
       })),
-      { key: 'glossary', label: 'glossary', href: `${root}glossary.html` }
+      { key: 'glossary', label: FM.lang.t('glossary'), href: `${root}glossary.html` }
     ];
 
     const links = items.map((it) => {
@@ -33,10 +34,13 @@ FM.sidebar = {
     el.innerHTML = `
       <div class="top-row">
         <a class="site" href="${root}index.html"><span class="sol">SOLANA</span><br>FIELD MANUAL</a>
-        <div class="clock" id="clock" aria-label="Local time">--:--:--</div>
+        <div class="stamp">
+          <div class="clock" id="clock" aria-label="${FM.lang.t('localTime')}">--:--:--</div>
+          <nav class="lang" id="lang-select"></nav>
+        </div>
       </div>
       <hr>
-      <div class="h">index</div>
+      <div class="h">${FM.lang.t('index')}</div>
       <ul class="nav">${links}</ul>`;
   }
 };

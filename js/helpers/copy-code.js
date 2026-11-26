@@ -14,13 +14,13 @@ FM.copyCode = {
 
         const done = (msg) => {
           btn.textContent = msg;
-          setTimeout(() => { btn.textContent = 'copy'; }, 1400);
+          setTimeout(() => { btn.textContent = FM.lang.t('copy'); }, 1400);
         };
 
         try {
-          navigator.clipboard.writeText(text).then(() => done('copied'), () => done('select text'));
+          navigator.clipboard.writeText(text).then(() => done(FM.lang.t('copied')), () => done(FM.lang.t('selectText')));
         } catch (err) {
-          done('select text');
+          done(FM.lang.t('selectText'));
         }
       });
     });

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Валидаторы и стейкинг · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/06-validators-and-staking.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/06-validators-and-staking.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/06-validators-and-staking.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="06">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/06-validators-and-staking.txt</p>
+      <h1>Валидаторы и стейкинг</h1>
+      <p class="lead">Валидаторы управляют сетью, а каждый, у кого есть SOL, решает, у кого из них больше веса. В этом файле мы объясним, что делают валидаторы, как они зарабатывают, как работает стейкинг и как выбрать валидатора так, чтобы сеть оставалась децентрализованной.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>начальный</li>
+        <li><span class="k">что нужно знать</span>ничего</li>
+        <li><span class="k">время чтения</span>~8 мин</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="что делают валидаторы"><span class="n">01</span>Что делает валидатор</h2>
+      <p><strong>Валидатор</strong> — это сервер с программой Solana. Им управляет компания, проект сообщества или один человек. У него две работы. Большую часть времени он проверяет блоки, которые создали другие, и голосует за них. А когда приходит его очередь в <strong>расписании лидеров</strong> (leader schedule), он становится лидером на четыре слота подряд и сам создаёт блоки.</p>
+      <p>Не каждый голос весит одинаково. Вес валидатора в голосовании и то, как часто он становится лидером, зависят от его <strong>стейка</strong> (stake): количества SOL, которые ему делегировали. Когда в октябре 2026 года запустили Alpenglow, в сети было 654 валидатора, и у большинства из них только маленькая доля всего стейка.</p>
+
+      <h2 id="s2" data-short="доходы и расходы"><span class="n">02</span>Как валидаторы зарабатывают и тратят</h2>
+      <p>Время в Solana измеряют ещё и в <strong>эпохах</strong> (epochs). Эпоха длится 432 000 слотов, а при 200 мс на слот это около одних суток. Эпоха — это единица для всего, что связано со стейкингом: награды платят, стейк активируют и расписание лидеров составляют один раз за эпоху.</p>
+      <p>У валидатора три источника дохода:</p>
+      <ul>
+        <li><strong>Награды от инфляции.</strong> В начале каждой эпохи сеть создаёт новые SOL и делит их между валидаторами и их стейкерами — в зависимости от размера стейка и от того, насколько хорошо они голосовали.</li>
+        <li><strong>Комиссии за блоки.</strong> Когда валидатор лидер, он оставляет себе половину базовой комиссии и всю приоритетную комиссию каждой транзакции, которую добавляет.</li>
+        <li><strong>Чаевые.</strong> Некоторые приложения добавляют в свои транзакции отдельные платежи, чтобы их добавили быстрее.</li>
+      </ul>
+      <p>Расходы — это серверы, которым нужно быстрое железо и большой интернет-канал, а с Alpenglow ещё и <strong>Validator Admission Ticket</strong> (входной билет валидатора): фиксированные 0.8 SOL за эпоху. Каждый валидатор платит их, чтобы участвовать в следующей эпохе, и эти SOL сжигают. Билет заменил плату за голоса, которую валидаторы платили раньше, — около 1 SOL за эпоху. Валидатор, который не может заплатить, не участвует в следующей эпохе и ничего в ней не зарабатывает.</p>
+      <p>Из наград от инфляции своих стейкеров каждый валидатор оставляет себе процент — <strong>комиссию</strong> (commission), обычно от 0% до 10%. Остальное получают люди, которые делегировали ему SOL.</p>
+
+      <h2 id="s3" data-short="стейкинг"><span class="n">03</span>Что происходит, когда вы делаете стейкинг</h2>
+      <p><strong>Стейкинг</strong> — это делегирование ваших SOL валидатору. Вы не отправляете их ему: вы создаёте <strong>стейк-аккаунт</strong> (stake account), переводите туда SOL и указываете на голосующий аккаунт (vote account) валидатора.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 228" role="img" aria-labelledby="f61-t"><title id="f61-t">Вы создаёте стейк-аккаунт с 10 SOL и делегируете его валидатору. Аккаунт остаётся под вашим контролем и получает награды.</title><defs><marker id="f61-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f61-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f61-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="box" x="8" y="70" width="150" height="64"/><text class="t-hi" x="20" y="100.0">ВЫ</text><text class="t-dim" x="20" y="118.0">кошелёк</text><rect class="box" x="250" y="30" width="220" height="144"/><text class="t-hi " x="262" y="54">СТЕЙК-АККАУНТ</text><line class="sep" x1="250" y1="64" x2="470" y2="64"/><text x="262" y="86">10 SOL</text><text x="262" y="108">stake authority: вы</text><text x="262" y="130">withdraw auth.: вы</text><text x="262" y="152">делегирован: V-17</text><rect class="box" x="562" y="70" width="150" height="64"/><text class="t-hi" x="574" y="100.0">ВАЛИДАТОР</text><text class="t-dim" x="574" y="118.0">vote account V-17</text><path class="ln-fg" d="M158,102 H249" marker-end="url(#f61-fg)"/><text class="t-dim" x="204" y="94" text-anchor="middle">создаёт</text><path class="ln-fg dash" d="M470,92 H561" marker-end="url(#f61-fg)"/><text class="t-dim" x="516" y="84" text-anchor="middle">указывает</text><path class="ln" d="M562,124 H520 V160 H471" marker-end="url(#f61-am)"/><text class="t-am" x="516" y="182" text-anchor="middle">награды</text><text x="360" y="218" text-anchor="middle">SOL остаются в вашем стейк-аккаунте, и валидатор никогда не может их вывести</text></svg>
+        </div>
+        <figcaption>рис. 1: делегирование не отправляет ваши SOL валидатору.</figcaption>
+      </figure>
+
+      <p>У стейк-аккаунта два права, и обычно оба у вашего кошелька: <strong>stake authority</strong> (право стейка), которое может делегировать или деактивировать стейк, и <strong>withdraw authority</strong> (право вывода), которое может забрать SOL. У валидатора нет ни одного из них, поэтому он не может трогать ваши средства. Он получает только вес в голосовании, пока ваш стейк делегирован, и свою комиссию с наград.</p>
+
+      <h2 id="s4" data-short="награды"><span class="n">04</span>Сколько приносит стейкинг</h2>
+      <p>Инфляция Solana началась с 8% в год в 2021 году и каждый год падает на 15%, пока не дойдёт до минимума 1.5%. В августе 2026 года она была около 3.9%. Новые монеты получают только SOL в стейкинге, а в стейкинге примерно две трети всех SOL. Поэтому награда для стейкеров была выше: около 5.35% в год до комиссии.</p>
+      <p>С такими цифрами 100 SOL, делегированные валидатору с комиссией 5%, за год вырастут примерно на 5 SOL. Награды добавляются в стейк-аккаунт каждую эпоху, поэтому потом они тоже приносят награды.</p>
+      <p>Часть этого дохода — не настоящая прибыль. Каждую эпоху для стейкеров создаются новые SOL, поэтому у того, кто не делает стейкинг, каждый день доля всех SOL становится чуть меньше. Стейкинг в основном защищает вас от этого «размывания». И ставка падает: 28 августа 2026 года валидаторы проголосовали за то, чтобы удвоить ежегодное снижение с 15% до 30%. Тогда инфляция дойдёт до минимума примерно в 2029 году. На момент написания изменение одобрено, но ещё не активировано.</p>
+
+      <h2 id="s5" data-short="сроки"><span class="n">05</span>Активация, деактивация и вывод</h2>
+      <p>Стейк не начинает и не перестаёт работать сразу. Каждое изменение ждёт следующей границы между эпохами:</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 182" role="img" aria-labelledby="f62-t"><title id="f62-t">Шкала времени: вы делегируете в эпоху 100, стейк активируется и приносит доход в эпохи 101 и 102, вы деактивируете его в эпоху 103 и можете вывести в эпоху 104.</title><defs><marker id="f62-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f62-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f62-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="cell" x="8" y="52" width="128" height="56"/><text class="t-hi" x="18" y="76">ЭПОХА 100</text><text class="t-dim" x="18" y="96">активация</text><text x="18" y="38">▼ делегировать</text><rect class="cell f" x="144" y="52" width="128" height="56" style="stroke:var(--amber)"/><text class="t-hi" x="154" y="76">ЭПОХА 101</text><text class="t-am" x="154" y="96">доход</text><rect class="cell f" x="280" y="52" width="128" height="56" style="stroke:var(--amber)"/><text class="t-hi" x="290" y="76">ЭПОХА 102</text><text class="t-am" x="290" y="96">доход</text><rect class="cell" x="416" y="52" width="128" height="56"/><text class="t-hi" x="426" y="76">ЭПОХА 103</text><text class="t-dim" x="426" y="96">деактивация</text><text x="426" y="38">▼ отключить</text><rect class="cell" x="552" y="52" width="128" height="56"/><text class="t-hi" x="562" y="76">ЭПОХА 104</text><text class="t-dim" x="562" y="96">неактивен</text><text x="562" y="38">▼ вывести</text><text x="360" y="150" text-anchor="middle">изменения начинают работать на границе между эпохами</text><text class="t-dim" x="360" y="172" text-anchor="middle">1 эпоха = 432 000 слотов, около одних суток</text></svg>
+        </div>
+        <figcaption>рис. 2: жизнь стейк-аккаунта, эпоха за эпохой.</figcaption>
+      </figure>
+
+      <p>После делегирования стейк находится в состоянии <strong>activating</strong> (активация) до начала следующей эпохи и только потом начинает приносить доход. Когда вы хотите вернуть SOL, сначала нужно его <strong>деактивировать</strong>. Это тоже заканчивается на следующей границе эпох, и только потом можно вывести SOL в кошелёк. Ещё сеть ограничивает, сколько стейка может активироваться или деактивироваться за одну эпоху. Поэтому после очень больших движений, например когда уходит крупный владелец, ждать приходится на несколько эпох дольше.</p>
+      <div class="note">
+        <span class="t">[i] «insufficient funds» при выводе</span>
+        <p>Если вы пробуете вывести SOL, пока стейк ещё деактивируется, кошелёк или CLI вернёт ошибку «insufficient funds» (недостаточно средств). Ваши SOL на месте, но они в стейкинге до конца эпохи, поэтому вывести их пока нельзя. Подождите следующую эпоху и попробуйте снова.</p>
+      </div>
+
+      <h2 id="s6" data-short="риски"><span class="n">06</span>Риски</h2>
+      <p>Сейчас в Solana нет <strong>слэшинга</strong> (slashing), то есть сеть не уничтожает часть стейка валидатора как наказание за плохое поведение. Эту идею изучают. Если её когда-нибудь включат, выбор валидатора станет риском для ваших средств, а не только для наград. Сегодня риски меньше, но они есть:</p>
+      <ul>
+        <li><strong>Потерянные награды.</strong> Если ваш валидатор офлайн, плохо голосует или не платит входной билет, вы получите мало или ничего за эту эпоху.</li>
+        <li><strong>Изменение комиссии.</strong> Валидатор может поднять комиссию. Иногда проверяйте её.</li>
+        <li><strong>Время на выход.</strong> Пока SOL деактивируются, ими нельзя пользоваться. Это важно, если они нужны вам быстро.</li>
+        <li><strong>Цена.</strong> Награды платят в SOL, поэтому их цена в долларах меняется вместе с ценой SOL.</li>
+      </ul>
+      <p>Есть ещё <strong>ликвидный стейкинг</strong> (liquid staking): вы кладёте SOL в стейк-пул — программу, которая делегирует их многим валидаторам, — и получаете токен, который показывает вашу долю, например JitoSOL или mSOL. Этот токен можно продать или использовать, не дожидаясь эпохи. Но вы добавляете риск программы пула и зависите от того, как она выбирает валидаторов.</p>
+
+      <h2 id="s7" data-short="выбор валидатора"><span class="n">07</span>Как выбрать валидатора</h2>
+      <p>Ваш выбор валидатора влияет и на саму сеть, потому что стейк решает, кто управляет консенсусом. Обычная мера — <strong>коэффициент Накамото</strong> (Nakamoto coefficient): самое маленькое число валидаторов, у которых вместе треть стейка. Этого хватит, чтобы сеть не могла финализировать блоки, если они вместе остановятся. В октябре 2026 года у Solana он был 18.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 162" role="img" aria-labelledby="f63-t"><title id="f63-t">Полоса: у 18 самых больших валидаторов треть всего стейка, а примерно у 630 остальных — две трети.</title><defs><marker id="f63-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f63-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f63-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="24" y="20">весь активный стейк в Solana</text><rect class="cell f" x="24" y="30" width="224" height="40" style="stroke:var(--amber)"/><rect class="cell" x="248" y="30" width="448" height="40"/><text class="t-am" x="36" y="55">18 самых больших</text><text x="260" y="55">остальные ~630 валидаторов</text><text class="t-dim" x="24" y="92">1/3 стейка</text><text class="t-dim" x="260" y="92">2/3 стейка</text><text x="360" y="130" text-anchor="middle">если эти 18 остановятся вместе, сеть не сможет финализировать блоки</text><text class="t-dim" x="360" y="152" text-anchor="middle">коэффициент Накамото = 18</text></svg>
+        </div>
+        <figcaption>рис. 3: насколько сконцентрирован стейк Solana (Solana Compass, октябрь 2026).</figcaption>
+      </figure>
+
+      <p>Каждое делегирование одному из самых больших валидаторов делает эту группу чуть сильнее. А каждое делегирование маленькому, хорошо работающему валидатору распределяет вес. Когда выбираете, смотрите на:</p>
+      <ol>
+        <li><strong>Работу:</strong> насколько надёжно он голосует и создаёт блоки. Панели валидаторов показывают это как vote credits или uptime.</li>
+        <li><strong>Комиссию:</strong> разумный и стабильный процент. Валидатор стоит денег, и валидатор, который берёт 0%, чтобы привлечь стейк, может долго не продержаться.</li>
+        <li><strong>Размер:</strong> лучше вне группы самых больших валидаторов, у которых вместе треть стейка. Её часто называют суперменьшинством (superminority).</li>
+        <li><strong>Разнообразие:</strong> менее популярные клиент, страна и дата-центр. Тогда одна ошибка или авария затронет меньшую часть сети.</li>
+      </ol>
+
+      <h2 id="s8" data-short="итог"><span class="n">08</span>Итог</h2>
+      <p>Валидаторы создают блоки и голосуют, а их вес зависит от делегированного им стейка. Стейкинг позволяет дать этот вес валидатору, не отдавая свои SOL, и получать за это часть новых SOL каждой эпохи. Если выбрать хорошего валидатора вне самой большой группы, вы получаете награды и помогаете сети оставаться децентрализованной.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Понятие</th><th>В одном предложении</th></tr></thead>
+        <tbody>
+          <tr><td>Валидатор</td><td>Сервер, который голосует за блоки и создаёт их, когда он лидер.</td></tr>
+          <tr><td>Эпоха</td><td>432 000 слотов, около одних суток. Единица для наград и изменений стейка.</td></tr>
+          <tr><td>Стейк-аккаунт</td><td>Аккаунт с вашими делегированными SOL, им управляют ваши права.</td></tr>
+          <tr><td>Комиссия</td><td>Доля наград от инфляции, которую оставляет себе валидатор.</td></tr>
+          <tr><td>Validator Admission Ticket</td><td>0.8 SOL за эпоху, которые каждый валидатор платит за участие; они сжигаются.</td></tr>
+          <tr><td>Слэшинг</td><td>Уничтожение стейка как наказание. Сегодня в Solana его нет.</td></tr>
+          <tr><td>Ликвидный стейкинг</td><td>Стейкинг через пул, который даёт вам взамен токен, который можно продать.</td></tr>
+          <tr><td>Коэффициент Накамото</td><td>Самое маленькое число валидаторов с третью стейка. 18 в октябре 2026 года.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://solana.com/upgrades/alpenglow" target="_blank" rel="noopener">Solana: Alpenglow и Validator Admission Ticket</a></li>
+        <li><a href="https://solanacompass.com/news/fidelitys-fcat-finds-solana-more-reliable-with-stake-hosting-and-client-software-still-concentrated" target="_blank" rel="noopener">Solana Compass: коэффициент Накамото 18 (октябрь 2026)</a></li>
+        <li><a href="https://www.thetie.io/insights/solana-disinflation-vote-staking-yield" target="_blank" rel="noopener">The Tie: инфляция и доходность стейкинга после голосования о дезинфляции</a></li>
+        <li><a href="https://solanacompass.com/news/simd-0607-must-merge-before-solanas-disinflation-rate-can-activate-anza-says" target="_blank" rel="noopener">Solana Compass: статус изменения дезинфляции</a></li>
+        <li><a href="https://everstake.one/resources/blog/solana-slashing-validators-delegators" target="_blank" rel="noopener">Everstake: слэшинг в Solana</a></li>
+        <li><a href="https://solana.com/docs/core/fees/fee-structure" target="_blank" rel="noopener">Solana: структура комиссий</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

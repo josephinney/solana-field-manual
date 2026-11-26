@@ -11,7 +11,7 @@ FM.glossaryFilter = {
       const rows = terms.filter(([term, def]) => !q || `${term} ${def}`.toLowerCase().includes(q));
       list.innerHTML = rows.length
         ? rows.map(([term, def, topic]) => `<dt>${term} <span class="tag">[${topic}]</span></dt><dd>${def}</dd>`).join('')
-        : '<dt>no match</dt><dd>Try another term.</dd>';
+        : `<dt>${FM.lang.t('noMatch')}</dt><dd>${FM.lang.t('tryAnother')}</dd>`;
       if (count) count.textContent = `${rows.length}/${terms.length}`;
     };
 

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кошельки и ключи · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/04-wallets-and-keys.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/04-wallets-and-keys.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/04-wallets-and-keys.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="04">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/04-wallets-and-keys.txt</p>
+      <h1>Кошельки и ключи</h1>
+      <p class="lead">Кошелёк не хранит ваши деньги — он хранит ключи, которые ими управляют. В этом файле мы объясним, откуда берутся эти ключи, у кого они могут быть, что вы разрешаете каждый раз, когда подписываете, и какие трюки используют люди, чтобы вы подписали не то.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>начальный</li>
+        <li><span class="k">что нужно знать</span>ничего</li>
+        <li><span class="k">время чтения</span>~8 мин</li>
+        <li><span class="k">проверено на</span>solana-keygen 4.2.2</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="что делает кошелёк"><span class="n">01</span>Что на самом деле делает кошелёк</h2>
+      <p>Ваши SOL и токены — это записи в сети, их хранят сотни валидаторов. Приложение-кошелёк делает с ними три вещи: хранит ваш <strong>приватный ключ</strong>, читает данные сети, чтобы показать балансы, и использует ключ, чтобы <strong>подписывать</strong> транзакции, когда вы хотите что-то перевести.</p>
+      <p>Из этого следуют две вещи, которые удивляют многих. Если ваш телефон упадёт в озеро, ваши средства в безопасности: вы ставите кошелёк на новый телефон, восстанавливаете ключ, и всё появляется снова, потому что на телефоне хранился только ключ. А если ваш ключ получит кто-то другой, у него будет ровно такая же власть, как у вас, с любого устройства в мире — без вашего телефона и без вашего пароля.</p>
+
+      <h2 id="s2" data-short="сид-фраза"><span class="n">02</span>Сид-фраза</h2>
+      <p>Когда вы создаёте кошелёк, приложение показывает 12 или 24 простых английских слова. Это <strong>сид-фраза</strong> (seed phrase), или фраза восстановления. Это главный секрет: из этих слов кошелёк вычисляет ваши приватные ключи, а из каждого приватного ключа — публичный адрес.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 256" role="img" aria-labelledby="f41-t"><title id="f41-t">Из одной сид-фразы получается несколько приватных ключей, а из каждого приватного ключа — адрес. Вычисление работает только слева направо.</title><defs><marker id="f41-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f41-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f41-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="box" x="8" y="76" width="170" height="64"/><text class="t-hi" x="20" y="106.0">СИД-ФРАЗА</text><text class="t-dim" x="20" y="124.0">12 или 24 слова</text><rect class="box" x="272" y="26" width="180" height="60"/><text class="t-hi" x="284" y="54.0">ПРИВАТНЫЙ КЛЮЧ</text><text class="t-dim" x="284" y="72.0">аккаунт 1</text><rect class="box" x="272" y="130" width="180" height="60"/><text class="t-hi" x="284" y="158.0">ПРИВАТНЫЙ КЛЮЧ</text><text class="t-dim" x="284" y="176.0">аккаунт 2</text><rect class="box" x="546" y="26" width="166" height="60"/><text class="t-hi" x="558" y="54.0">АДРЕС</text><text class="t-dim" x="558" y="72.0">7xKX…sAsU</text><rect class="box" x="546" y="130" width="166" height="60"/><text class="t-hi" x="558" y="158.0">АДРЕС</text><text class="t-dim" x="558" y="176.0">3zH8…SMNd</text><path class="ln-fg" d="M178,108 H225 V56 H271" marker-end="url(#f41-fg)"/><path class="ln-fg" d="M225,108 V160 H271" marker-end="url(#f41-fg)"/><path class="ln-fg" d="M452,56 H545" marker-end="url(#f41-fg)"/><path class="ln-fg" d="M452,160 H545" marker-end="url(#f41-fg)"/><text class="t-red" x="93" y="216" text-anchor="middle">СЕКРЕТ</text><text class="t-red" x="362" y="216" text-anchor="middle">СЕКРЕТ</text><text class="t-dim" x="629" y="216" text-anchor="middle">ПУБЛИЧНО</text><text x="360" y="246" text-anchor="middle">каждая стрелка работает только в одну сторону: справа налево вернуться нельзя</text></svg>
+        </div>
+        <figcaption>рис. 1: от сид-фразы к адресам. Секреты слева, публичная информация справа.</figcaption>
+      </figure>
+
+      <p>Сид-фраза так важна по двум причинам. Первая: вычисление работает только в одну сторону. Адрес ничего не говорит о приватном ключе, а приватный ключ ничего не говорит о сид-фразе. Поэтому свой адрес можно спокойно показывать. Вторая: из одной фразы можно получить много аккаунтов. Когда приложение-кошелёк позволяет добавить «Аккаунт 2» или «Аккаунт 3», все они получаются из тех же слов. У кого есть слова, тот управляет всеми аккаунтами.</p>
+
+      <h3>Как её хранить</h3>
+      <p>Запишите её на бумаге, а если сумма большая — выгравируйте на металле. Храните в безопасном месте без интернета. Некоторые люди держат две копии в разных местах на случай пожара или наводнения. Не используйте ничего, что можно скопировать незаметно: фото, скриншоты, приложения для заметок, облако и почту.</p>
+      <div class="note crit">
+        <span class="t">[!] единственное правило без исключений</span>
+        <p>Никто честный никогда не попросит вашу сид-фразу: ни поддержка кошелька, ни биржа, ни airdrop, ни валидатор. Вводить её можно только на экране восстановления в вашем собственном кошельке. Любой другой, кто её просит, хочет вас обокрасть.</p>
+      </div>
+
+      <h2 id="s3" data-short="у кого ключи"><span class="n">03</span>У кого ключи</h2>
+      <p>Есть три обычных способа хранить криптовалюту. Разница между ними — у кого приватный ключ:</p>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Аккаунт на бирже</th><th>Приложение-кошелёк</th><th>Аппаратный кошелёк</th></tr></thead>
+        <tbody>
+          <tr><td>У кого ключ</td><td>у компании</td><td>у вас, на телефоне или компьютере</td><td>у вас, на отдельном устройстве</td></tr>
+          <tr><td>Если вы потеряли доступ</td><td>поддержка может вернуть доступ после проверки личности</td><td>вернуть может только сид-фраза</td><td>вернуть может только сид-фраза</td></tr>
+          <tr><td>Главный риск</td><td>компания замораживает аккаунт, её взламывают или она банкротится</td><td>вирус на устройстве или подпись вредной транзакции</td><td>потерять и устройство, и сид-фразу</td></tr>
+          <tr><td>Для чего подходит</td><td>покупать и продавать</td><td>каждый день, маленькие суммы</td><td>большие суммы, которые вы редко двигаете</td></tr>
+        </tbody>
+      </table></div>
+      <p>На бирже ваш баланс — это обещание компании, почти как банковский счёт. С приложением-кошельком или аппаратным кошельком ключ у вас. Это называется <strong>самостоятельное хранение</strong> (self-custody): никто не может заморозить или забрать ваши средства, но и никто не поможет, если вы потеряете сид-фразу. Аппаратный кошелёк даёт ещё один уровень защиты: ключ никогда не покидает устройство, и каждую транзакцию нужно подтвердить на его собственном экране. Поэтому даже компьютер, полный вирусов, не может подписать от вашего имени.</p>
+
+      <h2 id="s4" data-short="подпись"><span class="n">04</span>Что вы разрешаете, когда подписываете</h2>
+      <p>Приложения просят две разные вещи, и полезно их различать. <strong>Подключить</strong> кошелёк — значит только показать ваш публичный адрес, чтобы приложение видело балансы. Перевести оно ничего не может. <strong>Одобрить</strong> или <strong>подтвердить</strong> — значит подписать транзакцию. А в транзакции может быть несколько инструкций, не только та, о которой говорит приложение.</p>
+      <p>Транзакция, которую вы подписываете, может перевести ваши SOL и токены. Но она может и дать другому адресу право перевести токен позже (это <strong>делегат</strong>, delegate), или даже сменить владельца вашего аккаунта. Тогда о нём будет решать программа, которой управляет кто-то другой. Такой кошелёк всё ещё показывает баланс, но вы больше не можете переводить средства. Исследователи безопасности из SlowMist описали этот метод в фишинговой атаке, которая украла около $3 млн.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 216" role="img" aria-labelledby="f42-t"><title id="f42-t">Сайт обещает бесплатные токены, но транзакция за кнопкой отправляет ваши USDC и SOL злоумышленнику и меняет владельца вашего аккаунта. Предпросмотр в кошельке показывает потери.</title><defs><marker id="f42-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f42-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f42-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="8" y="18">что показывает сайт</text><rect class="box" x="8" y="28" width="190" height="144"/><text class="t-hi " x="20" y="52">САЙТ</text><line class="sep" x1="8" y1="62" x2="198" y2="62"/><text x="20" y="84">«Получите 500</text><text x="20" y="106">токенов даром!»</text><text x="20" y="128"></text><text x="20" y="150">[ Получить ]</text><text class="t-dim" x="246" y="18">что внутри транзакции</text><rect class="box" x="246" y="28" width="262" height="144"/><text class="t-hi " x="258" y="52">ТРАНЗАКЦИЯ</text><line class="sep" x1="246" y1="62" x2="508" y2="62"/><text x="258" y="84">1. комиссия сети</text><text x="258" y="106"><tspan class="t-red">2. отправить 100 USDC → 9Wq1…</tspan></text><text x="258" y="128"><tspan class="t-red">3. отправить 1.2 SOL → 9Wq1…</tspan></text><text x="258" y="150"><tspan class="t-red">4. сменить владельца</tspan></text><text class="t-dim" x="556" y="18">что видно в кошельке</text><rect class="box" x="556" y="28" width="156" height="144"/><text class="t-hi " x="568" y="52">ПРЕДПРОСМОТР</text><line class="sep" x1="556" y1="62" x2="712" y2="62"/><text x="568" y="84"><tspan class="t-red">−100 USDC</tspan></text><text x="568" y="106"><tspan class="t-red">−1.2 SOL</tspan></text><text x="568" y="128">+0 токенов</text><text x="568" y="150"><tspan class="t-red">⚠ внимание</tspan></text><path class="ln-fg" d="M198,100 H245" marker-end="url(#f42-fg)"/><path class="ln-fg" d="M508,100 H555" marker-end="url(#f42-fg)"/><text x="360" y="206" text-anchor="middle">кнопка говорит одно, а транзакция может делать гораздо больше</text></svg>
+        </div>
+        <figcaption>рис. 2: дрейнер. Сайт обещает одно, а транзакция делает другое.</figcaption>
+      </figure>
+
+      <p>Перед подписью большинство кошельков <strong>симулируют</strong> транзакцию и показывают, как изменятся ваши балансы. Читайте это каждый раз. Если там видно, что уходят токены, которых вы не ждали, есть смена владельца или права, или кошелёк предупреждает, что не смог симулировать транзакцию, — отклоните её. Phantom, например, показывает «This dApp could be malicious», когда не может точно симулировать транзакцию. Предпросмотр — сильная защита, но не идеальная: вредный сайт может попробовать изменить то, что происходит между предпросмотром и настоящим выполнением. Поэтому самая безопасная привычка — подписывать только на сайтах, которые вы открыли сами.</p>
+
+      <h2 id="s5" data-short="обычные схемы"><span class="n">05</span>Обычные схемы обмана</h2>
+      <p>Почти каждая кража идёт по одной из нескольких схем. Ни одна из них не ломает саму Solana. Все они работают так: вы сами показываете сид-фразу или что-то подписываете.</p>
+
+      <h3>Фальшивая поддержка и срочные сообщения</h3>
+      <p>Вам пишет кто-то как будто из поддержки кошелька, модератор или служба безопасности. История бывает разной (ваш кошелёк взломан, его нужно проверить, нужно срочно перевести средства), но в конце всегда просят сид-фразу или дают ссылку на сайт, который её просит. Настоящая поддержка никогда не пишет первой, и ей никогда не нужна ваша сид-фраза.</p>
+
+      <h3>Фальшивые сайты и дрейнеры</h3>
+      <p><strong>Дрейнер</strong> (drainer) — это сайт, который сделан, чтобы вы подписали транзакцию, которая опустошит ваш кошелёк, как на рис. 2. Люди попадают на такие сайты через рекламу в поиске, похожие доменные имена, взломанные соцсети настоящих проектов или ссылки в Discord и Telegram. Приманка обычно что-то бесплатное: airdrop, минт, награда.</p>
+
+      <h3>Токены, которые вы не просили</h3>
+      <p>В Solana кто угодно может отправить вам токен. Поэтому в кошельках появляется много незнакомых токенов и NFT, в названии которых есть ссылка или сообщение вроде «зайдите на этот сайт и получите награду». Сам токен безопасен, а вот сайт, на который он ведёт, — нет. Не обращайте на них внимания или скройте их в кошельке, и никогда не открывайте ссылку.</p>
+
+      <h3>Отравление адреса</h3>
+      <p>Злоумышленники создают адреса, которые начинаются и заканчиваются теми же символами, что и адрес, которым вы пользуетесь. Потом они отправляют вам с него очень маленький или пустой перевод, чтобы он появился в вашей истории. Кошельки сокращают адреса, поэтому фальшивый выглядит так же. В следующий раз, когда вы скопируете «адрес друга» из истории, вы можете скопировать адрес злоумышленника.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 238" role="img" aria-labelledby="f43-t"><title id="f43-t">В сокращённой истории оба адреса выглядят одинаково. Полностью совпадают только первые и последние четыре символа.</title><defs><marker id="f43-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f43-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f43-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="8" y="18">история вашего кошелька, адреса сокращены</text><rect class="box" x="8" y="28" width="704" height="76"/><text xml:space="preserve" x="24" y="58">↑ отправлено 50 USDC на <tspan class="t-am">8qRf</tspan><tspan class="">…</tspan><tspan class="t-am">YVhZ</tspan> 2 дня назад</text><text xml:space="preserve" x="24" y="86">↓ получено 0 USDC от <tspan class="t-am">8qRf</tspan><tspan class="">…</tspan><tspan class="t-am">YVhZ</tspan> 1 час назад</text><text class="t-dim" x="8" y="136">те же два адреса полностью</text><text xml:space="preserve" x="24" y="166">друг <tspan class="t-am">8qRf</tspan><tspan class="">3TzJdK2wVb7nHmLp5sQyXc9uEg4AoN1rFtGh</tspan><tspan class="t-am">YVhZ</tspan></text><text xml:space="preserve" x="24" y="194">вор <tspan class="t-am">8qRf</tspan><tspan class="t-red">M2xLkP9dTcW4bVn7HsQjEe3yUo6AiZ5gRtKm</tspan><tspan class="t-am">YVhZ</tspan></text><text x="360" y="228" text-anchor="middle">первые и последние 4 символа одинаковые, адрес совсем другой</text></svg>
+        </div>
+        <figcaption>рис. 3: отравление адреса. Адрес злоумышленника совпадает только по краям.</figcaption>
+      </figure>
+
+      <p>Масштаб большой: по данным анализа Bitquery, за 11 месяцев 4.5 млн кошельков Solana получили переводы с похожих адресов. Защита простая: никогда не копируйте адрес из истории транзакций. Используйте адресную книгу кошелька или попросите адрес у владельца ещё раз, и сравнивайте весь адрес, а не только начало и конец.</p>
+
+      <h2 id="s6" data-short="практика"><span class="n">06</span>Практика: сид-фраза в терминале</h2>
+      <p>Если вы установили Solana CLI, вы можете сами увидеть связь между сид-фразой и адресом. Создайте пару ключей на один раз:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana-keygen new --no-bip39-passphrase --outfile ~/demo.json</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 1</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">solana-keygen new --no-bip39-passphrase --outfile ~/demo.json</span>
+Generating a new keypair
+Wrote new keypair to /home/you/demo.json
+==========================================================================
+pubkey: <span class="hl">33gsUYFwgrFFoAd3N6vNNvd6RmAVwkNQ1NGk6F5k6A8Z</span>
+<span class="ann">        ^ адрес: публичный, его можно показывать</span>
+==========================================================================
+Save this seed phrase to recover your new keypair:
+<span class="err">state civil logic loud exhibit obtain muscle chase lion virtual output toy</span>
+<span class="ann err">^ сид-фраза: секрет. Эта опубликована здесь, поэтому она «сгорела»</span>
+==========================================================================</pre>
+        <figcaption>новая пара ключей: адрес сверху, сид-фраза ниже. Ваши слова и путь будут другими.</figcaption>
+      </figure>
+
+      <p>В выводе есть адрес (<code>pubkey</code>) и сид-фраза из 12 слов. Теперь восстановите пару ключей только из слов. Введите их, когда CLI попросит сид-фразу, а на вопросе о passphrase нажмите Enter:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana-keygen recover --outfile ~/recovered.json</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 2</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">solana-keygen recover --outfile ~/recovered.json</span>
+[recover] seed phrase: <span class="ann">← введите 12 слов; их не видно</span>
+[recover] If this seed phrase has an associated passphrase, enter it now. Otherwise, press ENTER to continue:
+Recovered pubkey `"<span class="hl">33gsUYFwgrFFoAd3N6vNNvd6RmAVwkNQ1NGk6F5k6A8Z</span>"`. Continue? (y/n): y
+<span class="ann">                   ^ тот же адрес, что и раньше</span>
+Wrote recovered keypair to /home/you/recovered.json</pre>
+        <figcaption>те же 12 слов восстанавливают тот же адрес.</figcaption>
+      </figure>
+
+      <p>Прежде чем что-то записать, CLI показывает восстановленный адрес, и он тот же. Те же слова с тем же методом всегда дают тот же адрес на любом компьютере. Именно так кошелёк восстанавливают на новом телефоне. И именно поэтому любой, кто прочитает ваши слова, может сделать то же самое.</p>
+      <div class="note">
+        <span class="t">[i] кошельки могут показать другой адрес</span>
+        <p>Приложения-кошельки и CLI могут получать аккаунты из сид-фразы немного по-разному. Если вы импортируете эти слова в приложение-кошелёк, оно может показать другой адрес. Каждый инструмент работает одинаково сам с собой.</p>
+      </div>
+      <div class="note warn">
+        <span class="t">[!] используйте эту пару ключей только для практики</span>
+        <p>На сид-фразе, которую показывали на экране, записывали или куда-то копировали, никогда нельзя хранить настоящие средства. Когда закончите, удалите оба файла: <code>rm ~/demo.json ~/recovered.json</code>.</p>
+      </div>
+
+      <h2 id="s7" data-short="итог"><span class="n">07</span>Итог</h2>
+      <p>Ваш кошелёк хранит ключи, а ключи получаются из сид-фразы. Защищать эту фразу — то же самое, что защищать средства. Большинство потерь происходит не из-за сломанной криптографии, а потому что люди подписывают то, что не поняли, или вводят фразу там, где не нужно. Шесть привычек защищают почти от всего:</p>
+      <ol>
+        <li>Запишите сид-фразу на бумаге или металле, храните её без интернета и никогда не вводите нигде, кроме экрана восстановления кошелька.</li>
+        <li>Никогда никому не давайте сид-фразу или приватный ключ, кто бы ни просил.</li>
+        <li>Открывайте сайты, вводя адрес сами или через свои закладки, а не через рекламу, сообщения или незнакомые ссылки.</li>
+        <li>Читайте предпросмотр в кошельке перед каждой подписью и отклоняйте всё, чего не ждали.</li>
+        <li>Никогда не копируйте адреса из истории транзакций; перед отправкой сравнивайте весь адрес.</li>
+        <li>Большие суммы храните на аппаратном кошельке, а для новых приложений используйте отдельный кошелёк с маленькими суммами.</li>
+      </ol>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://www.mexc.com/news/220243" target="_blank" rel="noopener">SlowMist: фишинг в Solana через смену владельца</a></li>
+        <li><a href="https://info.solscan.io/address-poisoning-on-solana" target="_blank" rel="noopener">Solscan: отравление адресов в Solana</a></li>
+        <li><a href="https://www.altcoinbuzz.io/fake-addresses-dusted-4-5-million-solana-wallets-in-11-months" target="_blank" rel="noopener">Данные Bitquery: 4.5 млн кошельков получили переводы с похожих адресов</a></li>
+        <li><a href="https://help.phantom.com/hc/en-us/articles/43483612411411-Why-am-I-seeing-This-dApp-could-be-malicious-when-interacting-with-an-app" target="_blank" rel="noopener">Phantom: предупреждения симуляции транзакций</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

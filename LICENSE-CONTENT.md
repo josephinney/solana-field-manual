@@ -16,3 +16,6 @@ under the MIT License. See [LICENSE](LICENSE).
   and is used according to GitHub's logo guidelines.
 - Product and project names such as Solana, Anchor, Agave and Firedancer belong
   to their respective owners. This guide is not affiliated with them.
+- The Handjet font in `assets/fonts/` (used for Cyrillic headings) is
+  © The Handjet Project Authors and is licensed under the SIL Open Font License 1.1.
+  See [assets/fonts/OFL-Handjet.txt](assets/fonts/OFL-Handjet.txt).

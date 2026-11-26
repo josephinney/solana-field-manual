@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Транзакции и комиссии · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/05-transactions-and-fees.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/05-transactions-and-fees.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/05-transactions-and-fees.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="05">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/05-transactions-and-fees.txt</p>
+      <h1>Транзакции и комиссии: читаем эксплорер</h1>
+      <p class="lead">Каждая транзакция в Solana публична, и эксплорер показывает её всю. В этом файле мы откроем две настоящие транзакции из одного блока — одну успешную и одну неудачную — и научимся читать их сверху вниз.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>начальный</li>
+        <li><span class="k">что нужно знать</span>ничего</li>
+        <li><span class="k">время чтения</span>~10 мин</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="что внутри"><span class="n">01</span>Что есть в транзакции</h2>
+      <p>Транзакция — это подписанное сообщение из четырёх частей: <strong>подписи</strong> всех, кто её разрешает; список <strong>аккаунтов</strong>, которые она будет читать или менять; <strong>инструкции</strong>, которые говорят, какие программы запустить; и <strong>recent blockhash</strong> (недавний хеш блока), который доказывает, что её создали недавно. Первый подписант — это <strong>плательщик комиссии</strong> (fee payer): аккаунт, который платит сети за обработку.</p>
+      <p>Когда валидатор добавляет транзакцию в блок, эксплорер может показать вам каждую из этих частей и то, что произошло при выполнении: комиссию, изменённые балансы и сообщения, которые написала каждая программа.</p>
+
+      <h2 id="s2" data-short="две транзакции"><span class="n">02</span>Две настоящие транзакции</h2>
+      <p>Обе транзакции из этого файла попали в один блок — слот 470 862 445, 18 ноября 2026 года в 08:08:21 UTC. Вы можете открыть их сами:</p>
+      <ul>
+        <li><strong>Успешная:</strong> <a href="https://explorer.solana.com/tx/zv1tMRBfR1QR4DWoR7PhH6iuJMhrmfDFDphr3XR5nA5eHqrqRvFdbXHM7w5iFrHzsGDibt23iY7EW4xtQEcJT1k" target="_blank" rel="noopener">zv1tMRBf…QEcJT1k</a>. Кто-то потратил около 0.69 SOL, чтобы купить токен через несколько бирж.</li>
+        <li><strong>Неудачная:</strong> <a href="https://explorer.solana.com/tx/Wv56GPKxgHvhKt7Zz2HiVqYxFmKvtFk2aNWVdLUYyu99syejrKsqLDJb5E386C1zpHjL8BSfe226zc1sSqrvbxx" target="_blank" rel="noopener">Wv56GPKx…Sqrvbxx</a>. Бот попробовал цепочку сделок и отменил их все.</li>
+      </ul>
+      <p>Ни одна из них не простой перевод, и это специально. Большинство транзакций в mainnet отправляют приложения и боты, поэтому на их страницах десятки аккаунтов и инструкций. Секрет в том, что смотреть нужно только в несколько мест, в таком порядке: сводка, комиссия, изменения балансов, инструкции и, если что-то пошло не так, логи.</p>
+      <div class="note">
+        <span class="t">[i] об экранах</span>
+        <p>Экраны ниже копируют настоящие значения с каждой страницы. Они сделаны в стиле этого сайта и сокращены там, где страница очень длинная. Вид эксплорера может со временем измениться, а сами поля — нет.</p>
+      </div>
+
+      <h2 id="s3" data-short="сводка"><span class="n">03</span>Сводка</h2>
+      <p>Верх страницы отвечает на главные вопросы: получилось ли, кто платил, когда это было и сколько стоило.</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 1</span><span>эксплорер · сводка</span></div>
+<pre>Status                <span class="hl">Success</span>                 <span class="ann">← получилось</span>
+Confirmation          Finalized (MAX Confirmations)
+Signature             zv1tMRBf…QEcJT1k        <span class="ann">← ID транзакции</span>
+Fee payer             oFQk…UcNs               <span class="ann">← кто платил и кто подписал первым</span>
+Slot                  470,862,445             <span class="ann">← блок, в который она попала</span>
+Recent Blockhash      9qZH…Dih8c              <span class="ann">← доказывает, что она недавняя (раздел 08)</span>
+Fee                   <span class="hl">◎0.000007709</span>            <span class="ann">← вся комиссия сети</span>
+CUs Consumed / Limit  231,289 / 270,897       <span class="ann">← сделано работы / зарезервировано</span>
+Priority fee (total)  <span class="hl">◎0.000002709</span>            <span class="ann">← часть комиссии выше</span>
+Transaction size      1,865 bytes <span class="pr">Max is 4,096 bytes</span>
+Timestamp             Nov 18, 2026 at 08:08:21 UTC</pre>
+        <figcaption>сводка успешной транзакции. Длинные значения сокращены с …</figcaption>
+      </figure>
+
+      <p><strong>Подпись</strong> (signature) — это ещё и ID транзакции: её вы ищете, и она видна в адресной строке. <strong>Finalized</strong> значит, что блок уже нельзя отменить. <strong>Слот</strong> показывает время транзакции, а о двух строках с комиссией стоит поговорить отдельно.</p>
+
+      <h2 id="s4" data-short="комиссия"><span class="n">04</span>Комиссия</h2>
+      <p>У комиссии две части. <strong>Базовая комиссия</strong> (base fee) фиксированная: 5 000 лампортов за каждую подпись, а у этой транзакции подпись одна. <strong>Приоритетная комиссия</strong> (priority fee) необязательная: приложение предлагает цену за каждую единицу работы, чтобы лидер выбрал транзакцию раньше, когда сеть загружена.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 224" role="img" aria-labelledby="f51-t"><title id="f51-t">Комиссия 7 709 лампортов — это базовая комиссия 5 000 плюс приоритетная 2 709. Транзакция зарезервировала 270 897 вычислительных единиц и использовала 231 289.</title><defs><marker id="f51-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f51-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f51-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="24" y="20">комиссия: 7 709 лампортов</text><rect class="box" x="24" y="30" width="436" height="34"/><rect class="cell f" x="460" y="30" width="236" height="34" style="stroke:var(--amber)"/><text x="36" y="52">базовая · 5 000</text><text class="t-am" x="472" y="52">приоритетная · 2 709</text><text class="t-dim" x="24" y="88">5 000 лампортов × 1 подпись</text><text class="t-dim" x="24" y="106">50% сжигается · 50% валидатору</text><text class="t-dim" x="472" y="88">270 897 CU × 0.01 лампорта</text><text class="t-dim" x="472" y="106">100% валидатору</text><text class="t-dim" x="24" y="146">вычислительные единицы: 270 897 в резерве</text><rect class="cell f" x="24" y="156" width="574" height="26"/><rect class="cell" x="24" y="156" width="672" height="26"/><text x="36" y="174">использовано · 231 289</text><text class="t-dim" x="606" y="174">лишнее</text><text x="360" y="214" text-anchor="middle">приоритетную комиссию считают по резерву, а не по использованным единицам</text></svg>
+        </div>
+        <figcaption>рис. 1: из чего состоит комиссия 0.000007709 SOL.</figcaption>
+      </figure>
+
+      <p>Эту работу измеряют в <strong>вычислительных единицах</strong> (compute units, CU). Перед отправкой приложение зарезервировало лимит 270 897 единиц и предложило 0.01 лампорта за каждую. Так получилось 2 709 лампортов приоритетной комиссии. Потом транзакция использовала 231 289 единиц, но приоритетную комиссию считают по зарезервированным единицам. Поэтому лимит, который намного больше нужного, — это потерянные деньги.</p>
+      <p>Две части попадают в разные места: половину базовой комиссии сжигают, то есть убирают из общего количества SOL, а вторая половина идёт валидатору, который создал блок. Он же получает всю приоритетную комиссию. Всего транзакция заплатила сети 0.000007709 SOL.</p>
+
+      <h2 id="s5" data-short="балансы"><span class="n">05</span>Изменения балансов</h2>
+      <p>Список аккаунтов показывает все аккаунты, которые затронула транзакция, и изменение баланса SOL у каждого. У большинства +0: это программы, пулы и токен-аккаунты, у которых баланс SOL не изменился. Полезные строки — те, которые изменились.</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 2</span><span>эксплорер · аккаунты и баланс SOL</span></div>
+<pre>#   Address      Tags                             Change          Balance after
+1   oFQk…UcNs    Fee Payer · Signer · Writable    <span class="hl">−◎0.695180065</span>   ◎0.695144648
+2   KfHb…zMFQ    Writable                         +◎0.00312823     ◎9.637461992
+4   wyvP…WkcF    Writable                         +◎0.00001        ◎4.074488205
+12  6wWV…J5BB    Writable                         +◎0.692034126    ◎2,560.304473943
+<span class="pr">    … ещё 44 аккаунта, у всех изменение +0</span>
+<span class="ann">    ^ ушло 0.695180065 SOL: три перевода и комиссия сети</span></pre>
+        <figcaption>только у 4 из 48 аккаунтов изменился баланс SOL. Остальные только читали или проверяли.</figcaption>
+      </figure>
+
+      <p>Плательщик комиссии потерял 0.695180065 SOL, и четыре ненулевые строки складываются точно: 0.692034126 ушло на аккаунт 12, 0.00312823 — на аккаунт 2, 0.00001 — на аккаунт 4, а оставшиеся 0.000007709 — это комиссия сети, которая нигде не видна как перевод. Чтобы увидеть, что купили на эти SOL, посмотрите на балансы токенов:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 3</span><span>эксплорер · токены</span></div>
+<pre>#   Owner        Token account   Token        Change
+9   oFQk…UcNs    GBrg…RjGJ       GgoP…pump    <span class="hl">+3351115.456668</span>
+3   6wWV…J5BB    6wWV…J5BB       wrapped SOL  +0.692034126
+<span class="pr">    … ещё 8 токен-аккаунтов</span>
+<span class="ann">    ^ что получил плательщик: 3 351 115 единиц токена</span></pre>
+        <figcaption>токенная сторона сделки: SOL ушли в пул, токены пришли плательщику.</figcaption>
+      </figure>
+
+      <p>Аккаунт 12 — это сторона SOL в торговом пуле, а взамен плательщик получил 3 351 115 единиц токена на свой токен-аккаунт. Это объясняет 0.692 из 0.695 SOL. Два маленьких перевода — это другое: приложение, которое собрало транзакцию, добавило их как отдельные инструкции. Эксплорер не может сказать нам почему. Приложения часто используют такие переводы, чтобы взять свою комиссию или дать чаевые валидаторам за более быстрое включение.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 200" role="img" aria-labelledby="f52-t"><title id="f52-t">Столбчатая диаграмма: перевод, который добавило приложение, — 3 128 230 лампортов, второй перевод — 10 000, а комиссия сети только 7 709.</title><defs><marker id="f52-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f52-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f52-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="24" y="20">дополнительные расходы успешной транзакции, в лампортах</text><rect class="cell f" x="24" y="32" width="640" height="30"/><text x="36" y="52">перевод #1 от приложения · 3 128 230</text><rect class="cell f" x="24" y="78" width="2" height="30"/><text x="36" y="98">перевод #5 от приложения · 10 000</text><rect class="cell f" x="24" y="124" width="2" height="30" style="stroke:var(--amber)"/><text class="t-am" x="36" y="144">комиссия сети · 7 709</text><text x="360" y="190" text-anchor="middle">один перевод #1 от приложения — примерно в 400 раз больше комиссии сети</text></svg>
+        </div>
+        <figcaption>рис. 2: комиссия сети рядом с переводами, которые добавило приложение. Одинаковый масштаб.</figcaption>
+      </figure>
+
+      <p>Это самая полезная привычка, которой может научить эксплорер. Комиссия сети Solana была малой частью цента, но приложение взяло своим переводом примерно в 400 раз больше. Когда операция кажется дорогой, изменения балансов точно показывают, кто сколько взял.</p>
+
+      <h2 id="s6" data-short="инструкции"><span class="n">06</span>Инструкции и логи</h2>
+      <p>Раздел программ показывает инструкции в том порядке, в котором они выполнялись:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 4</span><span>эксплорер · программы</span></div>
+<pre>#1  System Program: Transfer                     ◎0.00312823 → KfHb…zMFQ
+#2  Associated Token Program: Create Idempotent  <span class="pr">4 внутренние инструкции</span>
+#3  Associated Token Program: Create Idempotent
+#4  Unknown Program (6Vo3…uTAB): Unknown Instruction
+<span class="pr">      18 внутренних инструкций: Jupiter, Lb Clmm, Pump, Token Program…</span>
+#5  System Program: Transfer                     ◎0.00001 → wyvP…WkcF</pre>
+        <figcaption>пять инструкций сверху; одна из них вызвала другие программы 18 раз.</figcaption>
+      </figure>
+
+      <p>Инструкции #1 и #5 — это два перевода SOL, которые вы уже нашли в балансах. #2 и #3 создают токен-аккаунты с помощью <strong>Create Idempotent</strong>. Эта инструкция создаёт аккаунт, если его нет, и ничего не делает, если он есть, поэтому транзакция работает в обоих случаях. #4 — это сама сделка.</p>
+      <p>Программы могут вызывать другие программы, и эти вызовы видны как <strong>внутренние инструкции</strong> (inner instructions) с номерами #4.1, #4.2 и так далее. Здесь сделка вызвала роутер, роутер вызвал три биржи, а они, в свою очередь, вызвали программы токенов, чтобы перевести токены: 18 внутренних инструкций из одной строки. Метка <strong>Unknown Program</strong> значит только, что у эксплорера нет имени для этой программы, а не что она опасна.</p>
+      <p>Внизу страницы <strong>логи</strong> (logs) показывают, что сообщала каждая программа во время работы:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 5</span><span>эксплорер · логи</span></div>
+<pre>#2  Associated Token Instruction
+> Program logged: "CreateIdempotent"
+> Program invoked: Token Program
+> Program consumed: 179 of 265396 compute units
+> Program returned success
+<span class="pr">  …</span>
+> Program consumed: <span class="hl">13413</span> of 270747 compute units
+> Program returned <span class="hl">success</span></pre>
+        <figcaption>лог инструкции #2, сокращённый. Каждая программа сообщает, что она сделала и сколько потратила.</figcaption>
+      </figure>
+
+      <p>Каждая программа пишет, когда она начинает, что сделала, сколько вычислительных единиц потратила и успешно ли закончила. Когда всё работает, логи нужны редко. Когда что-то не получилось, они показывают где.</p>
+
+      <h2 id="s7" data-short="ошибка"><span class="n">07</span>Когда транзакция не проходит</h2>
+      <p>Вторую транзакцию отправил бот, который пытался заработать на разнице цен между биржами, в том же блоке, что и первую.</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 6</span><span>эксплорер · неудачная транзакция</span></div>
+<pre>Status                <span class="err">Error</span>  <span class="err">Program Error: "Instruction #2 Failed"</span>
+Fee                   <span class="hl">◎0.000007828</span>            <span class="ann">← всё равно списана</span>
+CUs Consumed / Limit  250,299 / 282,731       <span class="ann">← работа была сделана</span>
+Priority fee (total)  ◎0.000002828
+
+Accounts   1  5wi3…4wkn  Fee Payer   <span class="hl">−◎0.000007828</span>
+<span class="pr">           … ещё 58 аккаунтов: +0</span>
+Tokens     15 токен-аккаунтов, все изменения: +0
+<span class="ann">           ^ ничего не изменилось, кроме комиссии</span>
+
+#1  System Program: Advance Nonce
+#2  Unknown Program (G12b…mjg4): Unknown Instruction
+<span class="pr">      19 внутренних инструкций: Whirlpool, Pump Amm, Lb Clmm…</span>
+> Program consumed: 250149 of 282581 compute units
+> Program returned error: <span class="err">"custom program error: 0x1770"</span></pre>
+        <figcaption>неудачная транзакция: тот же блок, ошибка в инструкции #2, у плательщика ушла только комиссия.</figcaption>
+      </figure>
+
+      <p>Статус говорит, что инструкция #2 не прошла, а последняя строка логов показывает почему: собственная программа бота вернула ошибку <code>0x1770</code>. Этот код — 6000 в десятичной системе, такой номер программы на фреймворке Anchor дают своей первой ошибке. Что он значит, зависит от программы. Эта программа не публичная, поэтому мы не можем знать точную причину. Но обычно такие боты останавливаются, когда сделка не принесёт прибыли.</p>
+      <p>Интереснее то, что мы видим: логи показывают четыре сделки, которые успешно прошли до ошибки, но баланс каждого токена изменился на +0. Это потому что транзакция <strong>атомарна</strong> (atomic): либо все её инструкции проходят, либо ни одно их изменение не сохраняется.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 196" role="img" aria-labelledby="f53-t"><title id="f53-t">Четыре обмена проходят, потом проверка программы бота не проходит с ошибкой 0x1770. Все четыре обмена отменяются, списывается только комиссия.</title><defs><marker id="f53-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f53-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f53-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="8" y="22">внутри инструкции #2 неудачной транзакции</text><rect class="box" x="8" y="40" width="122" height="60"/><text class="t-hi" x="20" y="68.0">ОБМЕН</text><text class="t-dim" x="20" y="86.0">Whirlpool</text><path class="ln-fg" d="M106,58 L111,63 L119,52"/><path class="ln-fg" d="M130,70.0 H153" marker-end="url(#f53-fg)"/><rect class="box" x="154" y="40" width="122" height="60"/><text class="t-hi" x="166" y="68.0">ОБМЕН</text><text class="t-dim" x="166" y="86.0">Whirlpool</text><path class="ln-fg" d="M252,58 L257,63 L265,52"/><path class="ln-fg" d="M276,70.0 H299" marker-end="url(#f53-fg)"/><rect class="box" x="300" y="40" width="122" height="60"/><text class="t-hi" x="312" y="68.0">ПОКУПКА</text><text class="t-dim" x="312" y="86.0">Pump Amm</text><path class="ln-fg" d="M398,58 L403,63 L411,52"/><path class="ln-fg" d="M422,70.0 H445" marker-end="url(#f53-fg)"/><rect class="box" x="446" y="40" width="122" height="60"/><text class="t-hi" x="458" y="68.0">ОБМЕН</text><text class="t-dim" x="458" y="86.0">Lb Clmm</text><path class="ln-fg" d="M544,58 L549,63 L557,52"/><path class="ln-fg" d="M568,70.0 H591" marker-end="url(#f53-fg)"/><rect class="box red" x="592" y="40" width="122" height="60"/><text class="t-hi" x="604" y="68.0">ПРОВЕРКА</text><text class="t-dim" x="604" y="86.0">программа бота</text><path class="ln-red solid" d="M690,52 L702,64 M702,52 L690,64"/><path class="ln-red" d="M653.0,100 V134 H69.0 V106"/><text class="t-red" x="360" y="128" text-anchor="middle">ошибка 0x1770: каждый шаг отменён</text><text x="360" y="186" text-anchor="middle">списана только комиссия: 0.000007828 SOL</text></svg>
+        </div>
+        <figcaption>рис. 3: транзакция — это всё или ничего.</figcaption>
+      </figure>
+
+      <p>Но комиссию берут в обоих случаях, потому что валидатор всё равно сделал работу: здесь это 250 299 вычислительных единиц. Поэтому баланс плательщика уменьшился на 0.000007828 SOL, а больше ничего не изменилось.</p>
+
+      <h2 id="s8" data-short="срок действия"><span class="n">08</span>Когда у транзакции кончается срок</h2>
+      <p>Есть и третий результат, который никогда не попадает в эксплорер. Recent blockhash в каждой транзакции действует 150 блоков, а при слотах по 200 мс это около 30 секунд. Если за это время транзакция не попала в блок, валидаторы её выбрасывают: ничего не происходит, комиссию не берут, и в эксплорере нет страницы для неё. Кошельки обычно это замечают и предлагают отправить её снова с новым blockhash. Этот лимит ещё и защищает вас: никто не может снова отправить старую подписанную транзакцию через несколько недель.</p>
+      <p>Некоторым транзакциям нужно больше времени, например когда их должны подписать несколько человек. Для этого транзакция может использовать <strong>durable nonce</strong> (постоянный nonce) — сохранённое значение, которое заменяет recent blockhash и не истекает. Неудачная транзакция выше использует его: её инструкция #1, <code>Advance Nonce</code>, обновляет это значение, чтобы одну и ту же подписанную транзакцию нельзя было использовать два раза.</p>
+
+      <h2 id="s9" data-short="итог"><span class="n">09</span>Итог</h2>
+      <p>Страница эксплорера кажется сложной, потому что показывает всё. Но читать её нужно всегда одинаково:</p>
+      <ol>
+        <li><strong>Статус:</strong> прошла ли она и финализирована ли?</li>
+        <li><strong>Комиссия:</strong> базовая плюс приоритетная, и сколько вычислительных единиц использовано из лимита.</li>
+        <li><strong>Изменения ваших балансов:</strong> найдите свой адрес, потом проверьте SOL и токены. Каждый лампорт должен куда-то уйти.</li>
+        <li><strong>Инструкции:</strong> какие программы работали, включая переводы, которых вы не ждали.</li>
+        <li><strong>Логи:</strong> только если она не прошла, начиная с последней строки.</li>
+      </ol>
+      <div class="tbl"><table>
+        <thead><tr><th>Понятие</th><th>В одном предложении</th></tr></thead>
+        <tbody>
+          <tr><td>Плательщик комиссии</td><td>Первый подписант, который платит комиссию сети.</td></tr>
+          <tr><td>Базовая комиссия</td><td>5 000 лампортов за подпись; половина сжигается, половина валидатору.</td></tr>
+          <tr><td>Приоритетная комиссия</td><td>Необязательная цена за вычислительную единицу, считается по лимиту; вся идёт валидатору.</td></tr>
+          <tr><td>Вычислительные единицы</td><td>Мера того, сколько работы транзакция просит сделать валидаторов.</td></tr>
+          <tr><td>Внутренняя инструкция</td><td>Вызов одной программы из другой, показан как #4.1, #4.2…</td></tr>
+          <tr><td>Атомарность</td><td>Либо все инструкции проходят, либо ни одно их изменение не сохраняется; комиссия платится всегда.</td></tr>
+          <tr><td>Recent blockhash</td><td>Делает так, что транзакция истекает через 150 блоков, примерно 30 секунд.</td></tr>
+          <tr><td>Durable nonce</td><td>Сохранённое значение вместо blockhash, чтобы транзакция не истекала.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://explorer.solana.com/tx/zv1tMRBfR1QR4DWoR7PhH6iuJMhrmfDFDphr3XR5nA5eHqrqRvFdbXHM7w5iFrHzsGDibt23iY7EW4xtQEcJT1k" target="_blank" rel="noopener">Solana Explorer: успешная транзакция zv1tMRBf…</a></li>
+        <li><a href="https://explorer.solana.com/tx/Wv56GPKxgHvhKt7Zz2HiVqYxFmKvtFk2aNWVdLUYyu99syejrKsqLDJb5E386C1zpHjL8BSfe226zc1sSqrvbxx" target="_blank" rel="noopener">Solana Explorer: неудачная транзакция Wv56GPKx…</a></li>
+        <li><a href="https://solana.com/docs/core/fees/fee-structure" target="_blank" rel="noopener">Solana: структура комиссий</a></li>
+        <li><a href="https://solana.com/docs/core/transactions" target="_blank" rel="noopener">Solana: транзакции</a></li>
+        <li><a href="https://solana.com/upgrades/reduced-slot-times" target="_blank" rel="noopener">Solana: более короткие слоты</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

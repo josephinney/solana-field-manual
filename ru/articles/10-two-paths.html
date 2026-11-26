@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Два пути: консенсус или приложения · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/10-two-paths.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/10-two-paths.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/10-two-paths.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="10">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/10-two-paths.txt</p>
+      <h1>Два пути: консенсус или приложения</h1>
+      <p class="lead">Когда вы понимаете основы Solana, есть два больших направления, чтобы идти глубже. Одно — это уровень, который поддерживает работу сети. Другое — уровень, который люди строят поверх неё. В этой статье мы расскажем, что включает каждый путь, какие навыки он требует и как сделать первый шаг на каждом.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>начальный</li>
+        <li><span class="k">что нужно знать</span>аккаунты, транзакции и валидаторы</li>
+        <li><span class="k">время</span>~8 мин</li>
+        <li><span class="k">инструменты</span>Solana CLI, Node.js</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="два уровня"><span class="n">01</span>Два уровня одной сети</h2>
+      <p>Всё, что происходит в Solana, проходит через два уровня. Верхний — это то, что люди видят и используют: кошельки, веб-страницы, программы, которые хранят токены или работают как биржа, и сервисы, которые собирают о них данные. Нижний — это то, что держит сеть живой: валидаторы, которые принимают транзакции, кладут их в блоки и договариваются о результате, и программы, которые они для этого запускают.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 290" role="img" aria-labelledby="f101-t"><title id="f101-t">Два уровня. Сверху приложения: кошельки, веб-страницы, программы и индексаторы. Снизу консенсус и инфраструктура: валидаторы, клиенты, RPC-узлы и консенсус. Транзакции идут вниз, а результаты возвращаются наверх.</title><defs><marker id="f101-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f101-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f101-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="box" x="8" y="8" width="704" height="112"/><text class="t-hi" x="20" y="34">ПРИЛОЖЕНИЯ</text><text class="t-dim" x="700" y="32" text-anchor="end">что люди видят и используют</text><rect class="box dim" x="20" y="52" width="160" height="50"/><text x="100" y="82" text-anchor="middle">кошельки</text><rect class="box dim" x="192" y="52" width="160" height="50"/><text x="272" y="82" text-anchor="middle">веб-страницы</text><rect class="box dim" x="364" y="52" width="160" height="50"/><text x="444" y="82" text-anchor="middle">программы</text><rect class="box dim" x="536" y="52" width="160" height="50"/><text x="616" y="82" text-anchor="middle">индексаторы</text><path class="ln" d="M300,124 V164" marker-end="url(#f101-am)"/><text class="t-am" x="290" y="148" text-anchor="end">транзакции</text><path class="ln-fg" d="M420,164 V124" marker-end="url(#f101-fg)"/><text class="t-dim" x="430" y="148">результаты</text><rect class="box" x="8" y="168" width="704" height="112"/><text class="t-hi" x="20" y="194">КОНСЕНСУС И ИНФРАСТРУКТУРА</text><text class="t-dim" x="700" y="192" text-anchor="end">что поддерживает работу сети</text><rect class="box dim" x="20" y="212" width="160" height="50"/><text x="100" y="242" text-anchor="middle">валидаторы</text><rect class="box dim" x="192" y="212" width="160" height="50"/><text x="272" y="242" text-anchor="middle">клиенты</text><rect class="box dim" x="364" y="212" width="160" height="50"/><text x="444" y="242" text-anchor="middle">RPC-узлы</text><rect class="box dim" x="536" y="212" width="160" height="50"/><text x="616" y="242" text-anchor="middle">консенсус</text></svg>
+        </div>
+        <figcaption>рис. 1: два уровня сети.</figcaption>
+      </figure>
+
+      <p>Пользователь касается только верхнего уровня, но каждое действие там зависит от нижнего. Программа может быть написана идеально и всё равно быть бесполезной, если сеть не может обработать её транзакции. А у быстрой сети нет ценности без приложений, которыми люди хотят пользоваться. Обоим уровням нужны люди, которые хорошо их понимают, и работа на каждом довольно разная.</p>
+
+      <h2 id="s2" data-short="одна транзакция"><span class="n">02</span>Одна транзакция, оба уровня</h2>
+      <p>Если проследить за одной транзакцией, видно, где кончается один уровень и начинается другой. Веб-страница собирает транзакцию, кошелёк её подписывает. С этого момента она уходит с уровня приложений: RPC-узел передаёт её текущему лидеру, лидер запускает программу и добавляет результат в блок, а другие валидаторы голосуют, пока он не станет окончательным. Потом страница получает подтверждение и показывает новое состояние.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 250" role="img" aria-labelledby="f102-t"><title id="f102-t">Транзакция идёт от веб-страницы к кошельку, который её подписывает, потом к RPC-узлу, к лидеру, который запускает программу, и к валидаторам, которые за неё голосуют. Подтверждение возвращается на страницу.</title><defs><marker id="f102-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f102-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f102-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="8" y="16">уровень приложений</text><rect class="box" x="8" y="50" width="152" height="58"/><text class="t-hi" x="20" y="77.0">ВЕБ-СТРАНИЦА</text><text class="t-dim" x="20" y="95.0">собирает tx</text><rect class="box" x="192" y="50" width="152" height="58"/><text class="t-hi" x="204" y="77.0">КОШЕЛЁК</text><text class="t-dim" x="204" y="95.0">подписывает</text><path class="ln-fg" d="M160,79 H189" marker-end="url(#f102-fg)"/><line class="sep dash" x1="8" y1="140" x2="712" y2="140"/><text class="t-dim" x="8" y="162">уровень консенсуса</text><rect class="box" x="192" y="176" width="152" height="58"/><text class="t-hi" x="204" y="203.0">RPC-УЗЕЛ</text><text class="t-dim" x="204" y="221.0">передаёт дальше</text><rect class="box" x="376" y="176" width="152" height="58"/><text class="t-hi" x="388" y="203.0">ЛИДЕР</text><text class="t-dim" x="388" y="221.0">запускает программу</text><rect class="box" x="560" y="176" width="152" height="58"/><text class="t-hi" x="572" y="203.0">ВАЛИДАТОРЫ</text><text class="t-dim" x="572" y="221.0">голосуют до финала</text><path class="ln" d="M268,108 V173" marker-end="url(#f102-am)"/><path class="ln" d="M344,205 H373" marker-end="url(#f102-am)"/><path class="ln" d="M528,205 H557" marker-end="url(#f102-am)"/><path class="ln-fg dash" d="M636,173 V30 H84 V47" marker-end="url(#f102-fg)"/><text class="t-dim" x="440" y="24" text-anchor="middle">подтверждение</text></svg>
+        </div>
+        <figcaption>рис. 2: одна транзакция проходит через оба уровня.</figcaption>
+      </figure>
+
+      <p>Разработчик приложения решает, что будет внутри транзакции. Люди, которые работают над консенсусом, решают, как быстро и как безопасно она пройдёт через сеть.</p>
+
+      <h2 id="s3" data-short="путь консенсуса"><span class="n">03</span>Путь консенсуса</h2>
+      <p>Этот путь — о самой сети. Работа включает управление валидаторами и RPC-узлами, изучение того, как валидаторы договариваются, измерение скорости и участие в разработке <strong>клиентов</strong> (clients) — программ, которые запускает валидатор. У Solana больше одного клиента, их пишут разные команды. Так баг в одном из них не остановит всю сеть:</p>
+      <ul>
+        <li><strong>Agave</strong> — его поддерживает Anza, написан на Rust. Это первый клиент, и многие валидаторы используют его изменённые версии, например Jito-Solana.</li>
+        <li><strong>Firedancer</strong> — его с нуля написала Jump Crypto на C, и он не зависит от Agave. Он работает в mainnet и поддерживает Alpenglow. Его прошлую гибридную версию, <strong>Frankendancer</strong>, перестали использовать, когда запустили Alpenglow.</li>
+        <li><strong>Sig</strong> — его пишет Syndica на Zig, он делает ставку на быстрое чтение данных. Он ещё в разработке.</li>
+      </ul>
+      <p>Для этого пути нужны системное программирование на Rust, C или Zig, Linux, сети и хорошее понимание производительности. Чтобы запустить валидатор в mainnet, ещё нужно мощное железо и SOL для входного билета, который валидатор платит каждую эпоху. Поэтому большинство начинают с того, что смотрят на сеть из командной строки, а потом практикуются в testnet — сети, где валидаторы тестируют новые версии.</p>
+      <p>Для первого шага нужен только Solana CLI. Эти команды спрашивают у сети её текущую эпоху и её валидаторов:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana epoch-info
+solana validators</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 1</span><span>настоящий вывод · локальная сеть</span></div>
+<pre><span class="pr">$</span> <span class="cmd">solana epoch-info</span>
+
+Block height: 129
+Slot: 129
+Epoch: <span class="hl">0</span>
+Transaction Count: 128
+Epoch Slot Range: [0..432000)            <span class="ann">← 432 000 слотов в эпохе</span>
+Epoch Completed Percent: 0.030%
+Epoch Completed Slots: 129/432000 (431871 remaining)
+Epoch Completed Time: 55s/2days 3s (1day 23h 59m 8s remaining)
+                      <span class="ann">↑ в локальной сети слоты медленнее, чем в mainnet</span>
+
+<span class="pr">$</span> <span class="cmd">solana validators</span>
+   Identity                                      Vote Account                              Commission  Last Vote        Root Slot     Skip Rate  Credits  Version Client Id                Active Stake
+  AP1F2Ja4cKB6v1jCV4ZDmKtxHjMPnpeqkRGy74XiNLim  DgPvArnw3DfPzDQ8Quf9u1ZwMhKwkAX32qKLtp1SCwhP    0.00%         97 (  0)         66 (  0)   0.00%     1056    4.2.2 <span class="hl">Agave</span>            999999.997717120 SOL (100.00%)
+
+Average Stake-Weighted Skip Rate: 0.00%
+Average Unweighted Skip Rate:     0.00%
+
+Active Stake: 999999.99771712 SOL
+
+Stake By Version:
+4.2.2   -    1 current validators (100.00%)
+
+Stake By Client ID:
+<span class="hl">Agave</span>          -    1 current validators (100.00%)     <span class="ann">← клиент каждого валидатора</span></pre>
+        <figcaption>локальная тестовая сеть с одним валидатором. Прокрутите вбок, чтобы увидеть все столбцы.</figcaption>
+      </figure>
+
+      <p>Этот экран из локальной тестовой сети с одним валидатором. Запустите те же команды с <code>--url mainnet-beta</code>, и в списке будут сотни валидаторов — у каждого свой стейк, своя версия и свой клиент.</p>
+
+      <h2 id="s4" data-short="путь приложений"><span class="n">04</span>Путь приложений</h2>
+      <p>Этот путь — о том, что люди делают с сетью. Работа включает написание программ, создание клиентов и веб-страниц, которые с ними общаются, подключение кошельков, тестирование и сбор данных из блокчейна, чтобы приложение могло быстро их показать. У каждой части свои инструменты:</p>
+      <ul>
+        <li><strong>Программы</strong> пишут на Rust, обычно с Anchor, или с более лёгкими библиотеками, например Pinocchio, когда важна каждая вычислительная единица.</li>
+        <li><strong>Клиенты</strong> на TypeScript используют <code>@solana/kit</code> — официальную библиотеку для работы с сетью, а инструменты вроде Codama могут создать клиент из IDL программы.</li>
+        <li><strong>Кошельки</strong> сообщают о себе веб-страницам через Wallet Standard. Поэтому одна страница работает с Phantom, Solflare, Backpack и другими без отдельного кода для каждого.</li>
+        <li><strong>Тесты</strong> запускают в симулированных или локальных сетях, например LiteSVM и Surfpool, прежде чем что-то попадёт в devnet.</li>
+      </ul>
+      <p>Для этого пути нужны Rust для программ, TypeScript для клиентов и веб-страниц и внимательное отношение к безопасности, потому что ошибка в программе может стоить чужих денег.</p>
+      <p>Для первого шага нужен Node.js. Создайте папку, установите библиотеку и сохраните этот скрипт как <code>balance.mjs</code>:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>mkdir first-client &amp;&amp; cd first-client
+npm init -y
+npm install @solana/kit</pre></div>
+
+      <div class="code">
+        <div class="label"><span>javascript · balance.mjs</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>import { createSolanaRpc, address } from &quot;@solana/kit&quot;;
+
+// Подключаемся к devnet через публичный RPC-адрес
+const rpc = createSolanaRpc(&quot;https://api.devnet.solana.com&quot;);
+
+// Кошелёк, который читаем; его передают в командной строке
+const wallet = address(process.argv[2]);
+
+const { value: lamports } = await rpc.getBalance(wallet).send();
+console.log(&quot;wallet: &quot;, wallet);
+console.log(&quot;balance:&quot;, Number(lamports) / 1_000_000_000, &quot;SOL&quot;);</pre>
+      </div>
+
+      <p>Он подключается к devnet, спрашивает баланс адреса, который вы передали, и переводит его из лампортов в SOL:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 2</span><span>пример вывода</span></div>
+<pre><span class="pr">$</span> <span class="cmd">node balance.mjs BeLFgVHEY3CCAe4YxgTzDAcHMornqsRXsQdJSRQj1pf8</span>
+wallet:  BeLFgVHEY3CCAe4YxgTzDAcHMornqsRXsQdJSRQj1pf8
+balance: <span class="hl">2</span> SOL               <span class="ann">← 2 000 000 000 лампортов</span></pre>
+        <figcaption>используйте свой адрес. Ваш баланс будет другим.</figcaption>
+      </figure>
+
+      <p>Дальше следующие шаги: отправить транзакцию, прочитать аккаунты программы и подключить кошелёк с веб-страницы.</p>
+
+      <h2 id="s5" data-short="как выбрать"><span class="n">05</span>Как выбрать</h2>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Консенсус</th><th>Приложения</th></tr></thead>
+        <tbody>
+          <tr><td>Вы работаете над</td><td>сетью: валидаторы, клиенты, консенсус</td><td>тем, что в ней работает: программы, клиенты, веб-страницы</td></tr>
+          <tr><td>Языки</td><td>Rust, C, Zig</td><td>Rust, TypeScript</td></tr>
+          <tr><td>Обычные задачи</td><td>скорость, надёжность, согласие между машинами</td><td>удобство для пользователя, дизайн аккаунтов, безопасность средств</td></tr>
+          <tr><td>Первый шаг</td><td>изучить сеть через CLI, потом testnet</td><td>читать данные через <code>@solana/kit</code>, потом написать программу</td></tr>
+          <tr><td>Где практиковаться</td><td>локальный валидатор и testnet</td><td>локальная сеть и devnet</td></tr>
+        </tbody>
+      </table></div>
+      <p>Если вам нравится понимать, как машины договариваются друг с другом, и делать системы быстрее, путь консенсуса будет для вас естественным. Если вам больше нравится строить то, чем пользуются люди, начните с приложений. Выбор не навсегда, и два пути часто пересекаются: разработчики приложений, которые понимают сеть, пишут лучшие программы, а инженеры ядра, которые строят приложения, понимают, что должна давать сеть.</p>
+
+      <h2 id="s6" data-short="что дальше"><span class="n">06</span>Где учиться дальше</h2>
+      <p>Официальная документация — самое надёжное место, чтобы продолжить, потому что её обновляют, когда сеть меняется.</p>
+      <h3>Консенсус</h3>
+      <ul>
+        <li><a href="https://docs.anza.xyz/" target="_blank" rel="noopener">Документация Anza</a>: клиент Agave, запуск валидатора и CLI.</li>
+        <li><a href="https://docs.firedancer.io/" target="_blank" rel="noopener">Документация Firedancer</a>: как запустить Firedancer оператору.</li>
+        <li><a href="https://docs.syndica.io/sig" target="_blank" rel="noopener">Документация Sig</a>: клиент на Zig и его цели.</li>
+      </ul>
+      <h3>Приложения</h3>
+      <ul>
+        <li><a href="https://solana.com/docs" target="_blank" rel="noopener">Документация Solana</a>: главные понятия, программы и клиенты.</li>
+        <li><a href="https://solana.com/docs/frontend" target="_blank" rel="noopener">Документация Solana, фронтенд</a>: <code>@solana/kit</code> и подключение кошелька.</li>
+        <li><a href="https://www.anchor-lang.com/docs" target="_blank" rel="noopener">Документация Anchor</a>: как писать и тестировать программы.</li>
+      </ul>
+      <p>На этом руководство заканчивается. Теперь вы знаете, как устроена сеть, как работают аккаунты, токены, кошельки и транзакции и что нужно, чтобы написать программу. Какой бы путь вы ни выбрали, больше всего поможет привычка, которую мы использовали на всех этих страницах: запускайте всё сами, читайте, что отвечает сеть, и проверяйте каждый факт по источнику.</p>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://github.com/firedancer-io/firedancer" target="_blank" rel="noopener">Firedancer: репозиторий и обзор</a></li>
+        <li><a href="https://syndica.io/sig" target="_blank" rel="noopener">Syndica: Sig</a></li>
+        <li><a href="https://solana.com/docs/frontend/web3-compat" target="_blank" rel="noopener">Solana: переход на Kit</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

@@ -8,6 +8,10 @@
   GitHub Pages shows this page for any address that does not exist, at any depth,
   so every path here is absolute and starts with the repository name.
   If the repository is renamed, change /solana-field-manual/ everywhere in this file.
+
+  There is one 404 page for every language. The script below reads the address:
+  if it is inside a language folder (for example /solana-field-manual/ru/...), the
+  page switches to that language and loads that language's list of articles.
 -->
 <link rel="icon" href="/solana-field-manual/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/solana-field-manual/assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -18,32 +22,46 @@
 <link rel="stylesheet" href="/solana-field-manual/css/base.css">
 <link rel="stylesheet" href="/solana-field-manual/css/layout.css">
 <link rel="stylesheet" href="/solana-field-manual/css/components.css">
+<script src="/solana-field-manual/data/i18n.js"></script>
+<script>
+  (function () {
+    var base = '/solana-field-manual/';
+    var path = location.pathname.indexOf(base) === 0 ? location.pathname.slice(base.length) : '';
+    var lang = I18N.languages.filter(function (l) { return l.dir && path.indexOf(l.dir) === 0; })[0] || I18N.languages[0];
+    document.documentElement.lang = lang.code;
+    document.title = I18N.strings[lang.code].notFoundTitle + ' · Solana Field Manual';
+    window.FM_404_ROOT = base + lang.dir;
+    document.write('<script src="' + base + lang.dir + 'data/articles.js"><\/script>');
+  })();
+</script>
 </head>
-<body data-root="/solana-field-manual/" data-page="404">
+<body data-base="/solana-field-manual/" data-root="/solana-field-manual/" data-page="404">
+<script>document.body.dataset.root = window.FM_404_ROOT;</script>
 <div class="layout">
-  <aside class="side" id="sidebar" aria-label="Site index"></aside>
+  <aside class="side" id="sidebar"></aside>
 
   <main class="content">
     <h1>404</h1>
     <figure class="term">
-      <div class="term-bar"><span>terminal</span><span>not found</span></div>
+      <div class="term-bar"><span data-i18n="terminal">terminal</span><span data-i18n="notFoundBar">not found</span></div>
 <pre><span class="pr">$</span> <span class="cmd">cat page.txt</span>
 <span class="err">cat: page.txt: No such file or directory</span></pre>
     </figure>
-    <p>The page you were looking for does not exist, or it moved when the guide was reorganized. The index on the left
-      lists every guide, and you can also go back to the start.</p>
+    <p data-i18n="notFoundText">The page you were looking for does not exist, or it moved when the guide was reorganized. The
+      index on the left lists every guide, and you can also go back to the start.</p>
 
-    <nav class="start" aria-label="Back to the start">
-      <a class="btn" href="/solana-field-manual/">back to home &gt;&gt;</a>
+    <nav class="start">
+      <a class="btn" id="home-404" href="/solana-field-manual/" data-i18n="backHome">back to home &gt;&gt;</a>
     </nav>
+    <script>document.getElementById('home-404').href = window.FM_404_ROOT;</script>
 
     <hr>
     <footer id="site-footer"></footer>
   </main>
 </div>
 
-<script src="/solana-field-manual/data/articles.js" defer></script>
 <script src="/solana-field-manual/js/helpers/clock.js" defer></script>
+<script src="/solana-field-manual/js/helpers/lang.js" defer></script>
 <script src="/solana-field-manual/js/helpers/sidebar.js" defer></script>
 <script src="/solana-field-manual/js/helpers/footer.js" defer></script>
 <script src="/solana-field-manual/js/helpers/copy-code.js" defer></script>

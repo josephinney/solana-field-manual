@@ -28,7 +28,7 @@ FM.scrollSpy = {
     block.className = 'onpage-block';
     block.innerHTML = `
       <hr>
-      <div class="h">on this page</div>
+      <div class="h">${FM.lang.t('onThisPage')}</div>
       <ul class="onpage">${items}</ul>
       <div class="progress" aria-hidden="true"></div>`;
 
@@ -36,7 +36,7 @@ FM.scrollSpy = {
     const layout = sidebar.closest('.layout');
     const right = document.createElement('aside');
     right.className = 'toc-side';
-    right.setAttribute('aria-label', 'On this page');
+    right.setAttribute('aria-label', FM.lang.t('onThisPage'));
     layout.appendChild(right);
 
     const wide = window.matchMedia(this.WIDE);

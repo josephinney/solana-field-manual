@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Создайте свой токен · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/03-create-a-token.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/03-create-a-token.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/03-create-a-token.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="03">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/03-create-a-token.txt</p>
+      <h1>Создайте свой токен в devnet</h1>
+      <p class="lead">В этом практическом руководстве вы создадите токен из командной строки, выпустите 1 000 единиц, отправите часть на второй кошелёк, заморозите аккаунт и навсегда зафиксируете общее количество. Всё происходит в devnet, поэтому у того, что вы создадите, нет реальной цены.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>начальный</li>
+        <li><span class="k">что нужно знать</span>установлен Solana CLI, есть кошелёк в devnet</li>
+        <li><span class="k">время</span>~15 мин</li>
+        <li><span class="k">инструменты</span>solana, spl-token 5.6</li>
+        <li><span class="k">проверено на</span>spl-token 5.6.1 на локальном валидаторе</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="перед началом"><span class="n">01</span>Перед началом</h2>
+      <p>Вам нужен Solana CLI. В нём уже есть инструмент <code>spl-token</code>, который мы используем в этом руководстве. Проверьте, что оба доступны:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana --version
+spl-token --version</pre></div>
+      <p>Если <code>spl-token</code> нет, его можно установить через менеджер пакетов Rust:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>cargo install spl-token-cli --version 5.6.1</pre></div>
+      <p>Потом убедитесь, что CLI настроен на devnet и что в кошельке есть немного SOL для комиссий и депозитов:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana config set --url devnet
+solana balance
+<span class="c"># если баланс 0, попросите тестовые SOL</span>
+solana airdrop 1</pre></div>
+      <div class="note">
+        <span class="t">[i] если airdrop не работает</span>
+        <p>Кран (faucet) devnet ограничивает число запросов. Тогда используйте веб-кран <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</p>
+      </div>
+      <p>Команды в этом руководстве сохраняют адреса в переменных оболочки, например <code>$MINT</code>. Так их можно копировать без изменений. Они работают в bash и zsh; в Windows используйте WSL.</p>
+      <p>Почти у каждого шага есть экран с выводом, который мы получили, когда запускали команду. Так вы можете сравнить его со своим. Ваши адреса и подписи будут другими, а длинные значения сокращены с многоточием.</p>
+
+      <h2 id="s2" data-short="создать токен"><span class="n">02</span>Создайте токен</h2>
+      <p>Создать токен — значит создать его аккаунт минта. Эта команда создаёт минт с 6 десятичными знаками, как у USDC, и с freeze authority, которая понадобится вам позже:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token create-token --decimals 6 --enable-freeze</pre></div>
+      <p>В выводе есть строка, которая начинается с <code>Address:</code>, а после неё — адрес вашего нового минта:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 1</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token create-token --decimals 6 --enable-freeze</span>
+Creating token DzVH…7rsJ under program Tokenkeg…5DA
+
+Address:  <span class="hl">DzVHtrdtmZjAWF127QpkDwnKWQkgmB2RSEVpYd5f7rsJ</span>
+<span class="ann">          ^ адрес вашего минта: скопируйте его в $MINT</span>
+Decimals:  6
+
+Signature: 5AfVKXPT…sdax</pre>
+        <figcaption>адрес минта — это строка, которая начинается с Address.</figcaption>
+      </figure>
+
+      <p>Скопируйте этот адрес в переменную вместо шаблона:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>export MINT=&lt;YOUR_MINT_ADDRESS&gt;</pre></div>
+      <p>Теперь посмотрите, что вы создали:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token display $MINT</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 2</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token display $MINT</span>
+
+SPL Token Mint
+  Address: DzVH…7rsJ
+  Program: Tokenkeg…5DA
+  Supply: <span class="hl">0</span>                       <span class="ann">← единиц ещё нет</span>
+  Decimals: <span class="hl">6</span>
+  Mint authority: <span class="hl">8eTr…EcW8</span>       <span class="ann">← ваш кошелёк</span>
+  Freeze authority: <span class="hl">8eTr…EcW8</span>     <span class="ann">← ваш кошелёк</span></pre>
+        <figcaption>новый минт: supply 0, и у вашего кошелька оба права.</figcaption>
+      </figure>
+
+      <p>Supply равен 0, у токена 6 десятичных знаков, а ваш кошелёк указан и как mint authority, и как freeze authority. Токен существует, но пока ни у кого его нет.</p>
+      <div class="note">
+        <span class="t">[i] о флагах</span>
+        <p>Без <code>--decimals</code> CLI использует 9. Без <code>--enable-freeze</code> у минта нет freeze authority, и добавить её после создания минта уже нельзя.</p>
+      </div>
+
+      <h2 id="s3" data-short="выпуск единиц"><span class="n">03</span>Создайте свой аккаунт и выпустите 1 000 единиц</h2>
+      <p>Чтобы хранить свой токен, вашему кошельку нужен токен-аккаунт для него. Эта команда создаёт ваш ассоциированный токен-аккаунт и платит за него депозит, который потом можно вернуть:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token create-account $MINT</pre></div>
+      <p>Вывод начинается с <code>Creating account</code>, а после этого идёт адрес вашего токен-аккаунта:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 3</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token create-account $MINT</span>
+Creating account <span class="hl">6873U26r3nYoHDz5Ve7vLHnewfp8nyCA9mVb9YoEJf8F</span>
+<span class="ann">                 ^ ваш токен-аккаунт: скопируйте его в $MY_ACCOUNT</span>
+
+Signature: YfJMDXvW…aqpM</pre>
+        <figcaption>адрес после «Creating account» — это ваш токен-аккаунт.</figcaption>
+      </figure>
+
+      <p>Его тоже сохраните, потому что в разделе 05 вы заморозите этот аккаунт:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>export MY_ACCOUNT=&lt;YOUR_TOKEN_ACCOUNT_ADDRESS&gt;</pre></div>
+      <p>У вас есть mint authority, поэтому теперь вы можете создавать единицы. Выпустите 1 000 и проверьте результат:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token mint $MINT 1000
+spl-token balance $MINT
+spl-token supply $MINT</pre></div>
+      <p>Обе команды отвечают 1000. Внутри, с 6 десятичными знаками, токен-аккаунт хранит число 1 000 000 000. Это «сырое» число вы увидите в разделе 06.</p>
+
+      <h2 id="s4" data-short="отправить токены"><span class="n">04</span>Отправьте токены на второй кошелёк</h2>
+      <p>Чтобы увидеть перевод, нужен кто-то, кто его получит. Создайте второй кошелёк, который будет вашим другом, и сохраните его адрес:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana-keygen new --no-bip39-passphrase --outfile ~/friend.json
+export FRIEND=$(solana address -k ~/friend.json)</pre></div>
+      <p>Теперь отправьте 10 единиц на этот кошелёк:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token transfer $MINT 10 $FRIEND --fund-recipient --allow-unfunded-recipient</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 4</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token transfer $MINT 10 $FRIEND --fund-recipient --allow-unfunded-recipient</span>
+Transfer 10 tokens
+  Sender: 6873…Jf8F                     <span class="ann">← ваш токен-аккаунт</span>
+  Recipient: 3zH8…SMNd                  <span class="ann">← кошелёк друга</span>
+  Recipient associated token account: <span class="hl">3z9S…Fu7H</span>
+  Funding recipient: <span class="hl">3z9S…Fu7H</span>
+<span class="ann">  ^ новый токен-аккаунт друга, вы его создали и оплатили</span>
+
+Signature: 2A2Cbwfh…jgE</pre>
+        <figcaption>CLI вычисляет ассоциированный токен-аккаунт друга и создаёт его перед отправкой.</figcaption>
+      </figure>
+
+      <p>Два флага нужны, потому что ваш друг совсем новый. У друга ещё нет токен-аккаунта для вашего токена. Поэтому <code>--fund-recipient</code> говорит CLI создать его и заплатить депозит из вашего кошелька: это адрес в строках <code>Recipient associated token account</code> и <code>Funding recipient</code>. <code>--allow-unfunded-recipient</code> подтверждает, что вы правда хотите отправить токены на кошелёк без SOL. Иначе CLI думает, что это может быть опечатка.</p>
+      <p>Проверьте оба баланса:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token balance $MINT
+spl-token balance $MINT --owner $FRIEND</pre></div>
+      <p>Вы должны увидеть 990 и 10. Supply всё ещё 1000, потому что перевод двигает единицы между аккаунтами, но не создаёт и не уничтожает их.</p>
+
+      <h2 id="s5" data-short="заморозка"><span class="n">05</span>Заморозьте и разморозьте аккаунт</h2>
+      <p>Вы создали минт с freeze authority, поэтому можете заблокировать любой токен-аккаунт вашего токена, даже свой. Заморозьте свой:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token freeze $MY_ACCOUNT</pre></div>
+      <p>Потом попробуйте отправить другу ещё 5 единиц:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token transfer $MINT 5 $FRIEND --allow-unfunded-recipient</pre></div>
+      <p>Флаг всё ещё нужен, потому что в кошельке друга нет SOL. На этот раз перевод не проходит, и вы видите длинную ошибку:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 5</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token transfer $MINT 5 $FRIEND --allow-unfunded-recipient</span>
+Transfer 5 tokens
+  Sender: 6873…Jf8F
+  Recipient: 3zH8…SMNd
+  Recipient associated token account: 3z9S…Fu7H
+<span class="err">Error: Client(Error { request: Some(SendTransaction), kind: RpcError(…</span>
+<span class="err">  … "Transaction simulation failed: Error processing Instruction 0:</span>
+<span class="err">  custom program error: </span><span class="hl">0x11</span><span class="err">", …</span>
+<span class="err">  logs: Some([… "Program log: Error: </span><span class="hl">Account is frozen</span><span class="err">", …]) … })</span>
+<span class="ann err">  ^ важны две части: код 0x11 и "Account is frozen"</span></pre>
+        <figcaption>настоящая ошибка — одна длинная строка; здесь мы оставили только важные части.</figcaption>
+      </figure>
+
+      <p>Из всего этого текста важны две части: код <code>0x11</code> — так Token Program сообщает о замороженном аккаунте, и строка лога <code>Account is frozen</code>. Токены всё ещё на месте, но они не могут двигаться, пока freeze authority их не освободит. Разморозьте аккаунт и попробуйте ещё раз:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token thaw $MY_ACCOUNT
+spl-token transfer $MINT 5 $FRIEND --allow-unfunded-recipient</pre></div>
+      <p>На этот раз перевод проходит, и балансы — 985 и 15. Это тот же механизм, который использует эмитент, например Circle, когда замораживает USDC на определённом адресе.</p>
+
+      <h2 id="s6" data-short="зафиксировать supply"><span class="n">06</span>Зафиксируйте общее количество</h2>
+      <p>Сейчас вы можете выпустить сколько угодно новых единиц. Многие проекты удаляют mint authority, чтобы доказать, что общее количество никогда не вырастет. Вы можете сделать так же:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token authorize $MINT mint --disable</pre></div>
+      <div class="note crit">
+        <span class="t">[!] это нельзя отменить</span>
+        <p>Когда mint authority удалена, никто не может её вернуть. В devnet это не важно, но в mainnet проверьте всё два раза, прежде чем запускать эту команду.</p>
+      </div>
+      <p>Попробуйте выпустить ещё одну единицу. Команда не работает, потому что больше ни у одного адреса нет на это права:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token mint $MINT 1</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 6</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token mint $MINT 1</span>
+Minting 1 tokens
+  Token: DzVH…7rsJ
+  Recipient: 6873…Jf8F
+<span class="err">Error: Client(Error { … custom program error: </span><span class="hl">0x5</span><span class="err">", …</span>
+<span class="err">  logs: Some([… "Program log: Error: </span><span class="hl">the total supply of this token is fixed</span><span class="err">", …]) … })</span></pre>
+        <figcaption>без mint authority выпуск не работает, код 0x5. Ошибка сокращена.</figcaption>
+      </figure>
+
+      <p>Строка лога говорит прямо: общее количество этого токена зафиксировано. Посмотрите на минт ещё раз:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>spl-token display $MINT</pre></div>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 7</span><span>терминал</span></div>
+<pre><span class="pr">$</span> <span class="cmd">spl-token display $MINT</span>
+
+SPL Token Mint
+  Address: DzVH…7rsJ
+  Program: Tokenkeg…5DA
+  Supply: <span class="hl">1000000000</span>                <span class="ann">← 1000 × 10⁶, хранимое число</span>
+  Decimals: 6
+  Mint authority: <span class="hl">(not set)</span>         <span class="ann">← больше никто не может выпускать</span>
+  Freeze authority: 8eTr…EcW8</pre>
+        <figcaption>display показывает supply в хранимых единицах: 1000 токенов с 6 десятичными знаками.</figcaption>
+      </figure>
+
+      <p>В строке mint authority теперь написано <code>(not set)</code>. Заметьте ещё, что <code>display</code> показывает supply как 1000000000, а не 1000: он печатает число, которое хранится в минте, — сумму, умноженную на десять в степени decimals.</p>
+
+      <h2 id="s7" data-short="эксплорер"><span class="n">07</span>Посмотрите в эксплорере</h2>
+      <p>Всё, что вы сделали, публично. Выведите ссылку на эксплорер для вашего токена и откройте её в браузере:</p>
+      <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>echo "https://explorer.solana.com/address/$MINT?cluster=devnet"</pre></div>
+      <p>На странице видно supply, decimals, оба права, токен-аккаунты, в которых он лежит, и каждую транзакцию, которую вы отправили, включая перевод, который не прошёл, пока ваш аккаунт был заморожен.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 224" role="img" aria-labelledby="f31-t"><title id="f31-t">Итог: минт с supply 1000 и без mint authority, ваш токен-аккаунт с 985 и аккаунт друга с 15.</title><defs><marker id="f31-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f31-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f31-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="box" x="8" y="34" width="250" height="144"/><text class="t-hi " x="20" y="58">ВАШ ТОКЕН · МИНТ</text><line class="sep" x1="8" y1="68" x2="258" y2="68"/><text x="20" y="90">decimals: 6</text><text x="20" y="112">supply: 1000</text><text x="20" y="134">mint authority: <tspan class="t-am">нет</tspan></text><text x="20" y="156">freeze authority: вы</text><rect class="box" x="430" y="24" width="282" height="62"/><text class="t-hi" x="442" y="53.0">ВАШ АККАУНТ</text><text class="t-dim" x="442" y="71.0">owner: вы · 985</text><rect class="box" x="430" y="126" width="282" height="62"/><text class="t-hi" x="442" y="155.0">АККАУНТ ДРУГА</text><text class="t-dim" x="442" y="173.0">owner: друг · 15</text><path class="ln" d="M430,55 H344 V106 H259" marker-end="url(#f31-am)"/><path class="ln" d="M430,157 H344 V106 H259" marker-end="url(#f31-am)"/><text class="t-dim" x="360" y="214" text-anchor="middle">985 + 15 = supply 1000 · больше никто не может выпускать</text></svg>
+        </div>
+        <figcaption>рис. 1: что у вас есть в devnet в конце этого руководства.</figcaption>
+      </figure>
+
+      <h2 id="s8" data-short="итог"><span class="n">08</span>Итог</h2>
+      <p>С помощью нескольких команд вы создали минт, открыли токен-аккаунты для двух кошельков, перевели единицы между ними, использовали freeze authority и зафиксировали supply, когда удалили mint authority.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Команда</th><th>Что делает</th></tr></thead>
+        <tbody>
+          <tr><td><code>create-token</code></td><td>Создаёт аккаунт минта.</td></tr>
+          <tr><td><code>display</code></td><td>Показывает данные минта или токен-аккаунта.</td></tr>
+          <tr><td><code>create-account</code></td><td>Создаёт ваш токен-аккаунт для минта.</td></tr>
+          <tr><td><code>mint</code></td><td>Создаёт новые единицы (только mint authority).</td></tr>
+          <tr><td><code>balance</code> / <code>supply</code></td><td>Показывает баланс или общее количество.</td></tr>
+          <tr><td><code>transfer</code></td><td>Переводит единицы на другой кошелёк.</td></tr>
+          <tr><td><code>freeze</code> / <code>thaw</code></td><td>Блокирует или освобождает токен-аккаунт (только freeze authority).</td></tr>
+          <tr><td><code>authorize … --disable</code></td><td>Навсегда удаляет право.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://solana.com/docs/references/spl-token-cli" target="_blank" rel="noopener">Solana: справочник SPL Token CLI</a></li>
+        <li><a href="https://solana.com/docs/intro/installation" target="_blank" rel="noopener">Solana: руководство по установке</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

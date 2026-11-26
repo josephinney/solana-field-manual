@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Что такое Solana? · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/01-what-is-solana.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/01-what-is-solana.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/01-what-is-solana.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="01">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+
+    <p class="meta">~/manual/01-what-is-solana.txt</p>
+    <h1>Что такое Solana?</h1>
+    <p class="lead">Введение для тех, кто никогда не работал с блокчейном.</p>
+    <ul class="meta-list">
+      <li><span class="k">уровень</span>начальный</li>
+      <li><span class="k">что нужно знать</span>ничего</li>
+      <li><span class="k">время чтения</span>~9 мин</li>
+    </ul>
+    <hr>
+
+    <h2 id="s1" data-short="блокчейн"><span class="n">01</span>Что такое блокчейн?</h2>
+    <p><strong>Блокчейн</strong> — это база данных, которая хранится не на одном сервере. Много компьютеров хранят <strong>одинаковую копию</strong> и всё время её синхронизируют.</p>
+    <p>Возьмём таблицу, в которой записаны денежные переводы:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>#</th><th>От кого</th><th>Кому</th><th>Сумма</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Ана</td><td>Луис</td><td>10</td></tr>
+        <tr><td>2</td><td>Луис</td><td>Марта</td><td>4</td></tr>
+        <tr><td>3</td><td>Марта</td><td>Ана</td><td>1</td></tr>
+      </tbody>
+    </table></div>
+    <p>В банке эта таблица хранится на серверах банка, и менять её может только банк. В блокчейне:</p>
+    <ul>
+      <li>У каждого компьютера в сети (он называется <strong>узел</strong>, node) есть копия таблицы.</li>
+      <li>Чтобы добавить новую строку, сеть должна принять её по правилам, которые знает каждый узел.</li>
+      <li>Когда строку приняли, её <strong>нельзя изменить или удалить</strong>.</li>
+    </ul>
+
+    <h3>Почему это называется цепочкой блоков?</h3>
+    <p>Транзакции собирают в <strong>блоки</strong>. Каждый блок хранит <strong>хеш</strong> предыдущего блока. Хеш — это код фиксированной длины, который вычисляют из данных. Если данные изменятся хотя бы на один символ, хеш станет совсем другим.</p>
+
+    <figure class="fig">
+      <div class="wrap">
+        <svg viewBox="0 0 720 336" role="img" aria-labelledby="fig1-t">
+          <title id="fig1-t">Три блока, связанные хешами. Когда блок 1 изменяют, его хеш меняется с a1 на 3e, и связь с блоком 2 ломается.</title>
+          <defs>
+            <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker>
+          </defs>
+
+          <!-- row 1: valid chain -->
+          <text class="t-dim" x="10" y="16">правильная цепочка</text>
+          <g>
+            <rect class="box" x="10" y="28" width="180" height="112"/>
+            <text class="t-hi" x="24" y="52">БЛОК 1</text>
+            <line class="sep" x1="10" y1="62" x2="190" y2="62"/>
+            <text x="24" y="84">prev_hash: —</text>
+            <text x="24" y="106">txs: [1, 2]</text>
+            <text x="24" y="128">hash: <tspan class="t-am">a1</tspan></text>
+          </g>
+          <g>
+            <rect class="box" x="270" y="28" width="180" height="112"/>
+            <text class="t-hi" x="284" y="52">БЛОК 2</text>
+            <line class="sep" x1="270" y1="62" x2="450" y2="62"/>
+            <text x="284" y="84">prev_hash: <tspan class="t-am">a1</tspan></text>
+            <text x="284" y="106">txs: [3, 4, 5]</text>
+            <text x="284" y="128">hash: <tspan class="t-am">f7</tspan></text>
+          </g>
+          <g>
+            <rect class="box" x="530" y="28" width="180" height="112"/>
+            <text class="t-hi" x="544" y="52">БЛОК 3</text>
+            <line class="sep" x1="530" y1="62" x2="710" y2="62"/>
+            <text x="544" y="84">prev_hash: <tspan class="t-am">f7</tspan></text>
+            <text x="544" y="106">txs: [6]</text>
+            <text x="544" y="128">hash: 9c</text>
+          </g>
+          <path class="ln" d="M270,80 H230 V124 H195" marker-end="url(#arr)"/>
+          <path class="ln" d="M530,80 H490 V124 H455" marker-end="url(#arr)"/>
+
+          <!-- row 2: tampered -->
+          <text class="t-dim" x="10" y="184">кто-то изменил транзакцию 1 в блоке 1</text>
+          <g>
+            <rect class="box" x="10" y="196" width="180" height="112"/>
+            <text class="t-hi" x="24" y="220">БЛОК 1</text>
+            <line class="sep" x1="10" y1="230" x2="190" y2="230"/>
+            <text x="24" y="252">prev_hash: —</text>
+            <text x="24" y="274">txs: [<tspan class="t-red">1'</tspan>, 2]</text>
+            <text x="24" y="296">hash: <tspan class="t-red">3e</tspan></text>
+          </g>
+          <g>
+            <rect class="box" x="270" y="196" width="180" height="112"/>
+            <text class="t-hi" x="284" y="220">БЛОК 2</text>
+            <line class="sep" x1="270" y1="230" x2="450" y2="230"/>
+            <text x="284" y="252">prev_hash: <tspan class="t-am">a1</tspan></text>
+            <text x="284" y="274">txs: [3, 4, 5]</text>
+            <text x="284" y="296">hash: <tspan class="t-am">f7</tspan></text>
+          </g>
+          <g>
+            <rect class="box" x="530" y="196" width="180" height="112"/>
+            <text class="t-hi" x="544" y="220">БЛОК 3</text>
+            <line class="sep" x1="530" y1="230" x2="710" y2="230"/>
+            <text x="544" y="252">prev_hash: <tspan class="t-am">f7</tspan></text>
+            <text x="544" y="274">txs: [6]</text>
+            <text x="544" y="296">hash: 9c</text>
+          </g>
+          <path class="ln-red" d="M270,248 H230 V292 H195"/>
+          <path class="ln-red solid" d="M223,263 L237,277 M237,263 L223,277"/>
+          <path class="ln" d="M530,248 H490 V292 H455" marker-end="url(#arr)"/>
+          <text class="t-red" x="230" y="330" text-anchor="middle">a1 ≠ 3e · связь сломана</text>
+        </svg>
+      </div>
+      <figcaption>рис. 1: каждый блок указывает на хеш предыдущего. Если изменить блок 1, его хеш изменится, и блок 2 больше не совпадает.</figcaption>
+    </figure>
+
+    <p>Так сеть замечает изменение: блок 2 всё ещё говорит <code>a1</code>, но блок 1 теперь даёт <code>3e</code>. У других узлов есть оригинальная копия, поэтому они отклоняют изменённую версию.</p>
+
+    <h2 id="s2" data-short="что такое solana"><span class="n">02</span>Что такое Solana?</h2>
+    <p><strong>Solana</strong> — это публичный блокчейн. Кроме записи денежных переводов, он может запускать <strong>программы</strong> (код) прямо в сети.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Свойство</th><th>Значение</th></tr></thead>
+      <tbody>
+        <tr><td>Своя валюта</td><td>SOL</td></tr>
+        <tr><td>Самая маленькая единица</td><td>лампорт (1 SOL = 1 000 000 000 лампортов)</td></tr>
+        <tr><td>Время слота</td><td>200 мс: один шанс создать блок каждые 200 мс (до октября 2026 года было 400 мс)</td></tr>
+        <tr><td>Цель по финальности</td><td>~150 мс после создания блока</td></tr>
+        <tr><td>Базовая комиссия</td><td>5 000 лампортов за подпись (0.000005 SOL)</td></tr>
+        <tr><td>Главный язык для программ</td><td>Rust</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Комиссия</strong> (fee) — это то, что вы платите сети за обработку транзакции. В Solana это обычно малая часть цента США. <strong>Финальность</strong> (finality) — это момент, когда транзакцию уже нельзя отменить.</p>
+
+    <h2 id="s3" data-short="главные понятия"><span class="n">03</span>Главные понятия</h2>
+
+    <h3>3.1 Аккаунты</h3>
+    <p>В Solana <strong>всё хранится в аккаунтах</strong> (accounts): балансы, программы и данные приложений. Аккаунт похож на файл с такими полями:</p>
+    <div class="code">
+      <div class="label"><span>json · пример аккаунта</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>{
+  "address": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU",
+  "lamports": 1500000000,
+  "owner": "11111111111111111111111111111111",
+  "executable": false,
+  "data": []
+}</pre>
+    </div>
+    <ul>
+      <li><code>address</code>: уникальный идентификатор аккаунта.</li>
+      <li><code>lamports</code>: баланс. Здесь 1 500 000 000 лампортов = 1.5 SOL.</li>
+      <li><code>owner</code>: программа, которая может менять аккаунт. <code>1111…1111</code> — это <strong>System Program</strong>, встроенная программа, которая делает переводы SOL.</li>
+      <li><code>executable</code>: <code>true</code>, если в аккаунте есть программа.</li>
+      <li><code>data</code>: дополнительные данные. У простого аккаунта кошелька их нет.</li>
+    </ul>
+
+    <h3>3.2 Ключи и адреса</h3>
+    <p>Чтобы пользоваться Solana, нужна <strong>пара ключей</strong> (keypair):</p>
+    <ul>
+      <li><strong>Публичный ключ</strong>: ваш адрес. Его можно показывать другим, как номер банковского счёта.</li>
+      <li><strong>Приватный ключ</strong>: им <strong>подписывают</strong> транзакции и доказывают, что вы владелец.</li>
+    </ul>
+    <div class="note crit">
+      <span class="t">[!] внимание</span>
+      <p>Тот, у кого есть ваш приватный ключ, управляет вашими средствами. Никогда никому его не давайте. Служба поддержки, приложения и сайты никогда его не просят.</p>
+    </div>
+    <p><strong>Кошелёк</strong> (wallet), например Phantom или Solflare, — это приложение, которое хранит ваш приватный ключ и подписывает за вас.</p>
+
+    <h3>3.3 Транзакции и инструкции</h3>
+    <p><strong>Транзакция</strong> — это подписанный запрос к сети что-то сделать. В ней есть одна или несколько <strong>инструкций</strong>. Каждая инструкция говорит:</p>
+    <ol>
+      <li>Какую программу запустить.</li>
+      <li>Какие аккаунты она будет читать или менять.</li>
+      <li>Какие данные она получает.</li>
+    </ol>
+    <p>Перевод 0.1 SOL от Аны к Луису:</p>
+    <div class="code"><pre>Транзакция
+├── Подпись: Ана
+└── Инструкция
+    ├── Программа: System Program
+    ├── Аккаунты:  [Ана (отправитель, запись), Луис (получатель, запись)]
+    └── Данные:    перевод 100 000 000 лампортов</pre></div>
+
+    <h3>3.4 Программы</h3>
+    <p><strong>Программа</strong> — это код, который размещён в Solana. В других блокчейнах это называют <em>смарт-контрактом</em>. Программы могут, например, создать токен, обменять токены или записать, кто владеет NFT.</p>
+    <p>Важная деталь: <strong>программы Solana не хранят своё состояние</strong>. Данные лежат в отдельных аккаунтах, которые программа читает и меняет. Каждая транзакция заранее показывает, какие аккаунты она будет использовать. Поэтому сеть может выполнять одновременно транзакции, которые работают с разными аккаунтами (раздел 04).</p>
+
+    <h3>3.5 Валидаторы</h3>
+    <p><strong>Валидаторы</strong> — это компьютеры, которые обрабатывают транзакции, создают блоки и голосуют за блоки других. Вес их голоса зависит от их <strong>стейка</strong> (stake): это SOL, которые заблокированы у них — свои или делегированные другими владельцами. За эту работу валидаторы получают награды.</p>
+
+    <h2 id="s4" data-short="подтверждения"><span class="n">04</span>Как Solana быстро подтверждает транзакции</h2>
+    <p>Вместе работают три механизма.</p>
+
+    <h3>4.1 Расписание лидеров</h3>
+    <p>Время делится на <strong>слоты</strong> (slots) по 200 мс. В каждом слоте один валидатор — <strong>лидер</strong>: только он может создать блок в этом слоте. Расписание известно заранее, и каждый лидер получает 4 слота подряд. Поэтому транзакции отправляют прямо следующему лидеру.</p>
+
+    <figure class="fig">
+      <div class="wrap">
+        <svg viewBox="0 0 720 134" role="img" aria-labelledby="fig2-t">
+          <title id="fig2-t">Двенадцать слотов по 200 мс. Валидатор V-17 лидер в слотах 100–103, V-03 — в слотах 104–107, V-42 — в слотах 108–111.</title>
+          <text class="t-dim" x="24" y="16">слот</text>
+          <g>
+            <rect class="cell f" x="24" y="28" width="56" height="34"/><text x="52" y="50" text-anchor="middle">100</text>
+            <rect class="cell f" x="80" y="28" width="56" height="34"/><text x="108" y="50" text-anchor="middle">101</text>
+            <rect class="cell f" x="136" y="28" width="56" height="34"/><text x="164" y="50" text-anchor="middle">102</text>
+            <rect class="cell f" x="192" y="28" width="56" height="34"/><text x="220" y="50" text-anchor="middle">103</text>
+            <rect class="cell" x="248" y="28" width="56" height="34"/><text x="276" y="50" text-anchor="middle">104</text>
+            <rect class="cell" x="304" y="28" width="56" height="34"/><text x="332" y="50" text-anchor="middle">105</text>
+            <rect class="cell" x="360" y="28" width="56" height="34"/><text x="388" y="50" text-anchor="middle">106</text>
+            <rect class="cell" x="416" y="28" width="56" height="34"/><text x="444" y="50" text-anchor="middle">107</text>
+            <rect class="cell f" x="472" y="28" width="56" height="34"/><text x="500" y="50" text-anchor="middle">108</text>
+            <rect class="cell f" x="528" y="28" width="56" height="34"/><text x="556" y="50" text-anchor="middle">109</text>
+            <rect class="cell f" x="584" y="28" width="56" height="34"/><text x="612" y="50" text-anchor="middle">110</text>
+            <rect class="cell f" x="640" y="28" width="56" height="34"/><text x="668" y="50" text-anchor="middle">111</text>
+          </g>
+          <path class="ax" d="M28,70 V76 H244 V70"/>
+          <path class="ax" d="M252,70 V76 H468 V70"/>
+          <path class="ax" d="M476,70 V76 H692 V70"/>
+          <text x="136" y="94" text-anchor="middle">лидер V-17</text>
+          <text x="360" y="94" text-anchor="middle">лидер V-03</text>
+          <text x="584" y="94" text-anchor="middle">лидер V-42</text>
+          <line class="ax" x1="24" y1="106" x2="696" y2="106"/>
+          <g>
+            <line class="ax" x1="24" y1="106" x2="24" y2="111"/><text class="t-dim" x="24" y="127" text-anchor="middle">0</text>
+            <line class="ax" x1="80" y1="106" x2="80" y2="111"/><text class="t-dim" x="80" y="127" text-anchor="middle">200</text>
+            <line class="ax" x1="136" y1="106" x2="136" y2="111"/><text class="t-dim" x="136" y="127" text-anchor="middle">400</text>
+            <line class="ax" x1="192" y1="106" x2="192" y2="111"/><text class="t-dim" x="192" y="127" text-anchor="middle">600</text>
+            <line class="ax" x1="248" y1="106" x2="248" y2="111"/><text class="t-dim" x="248" y="127" text-anchor="middle">800</text>
+            <line class="ax" x1="304" y1="106" x2="304" y2="111"/><text class="t-dim" x="304" y="127" text-anchor="middle">1000</text>
+            <line class="ax" x1="360" y1="106" x2="360" y2="111"/><text class="t-dim" x="360" y="127" text-anchor="middle">1200</text>
+            <line class="ax" x1="416" y1="106" x2="416" y2="111"/><text class="t-dim" x="416" y="127" text-anchor="middle">1400</text>
+            <line class="ax" x1="472" y1="106" x2="472" y2="111"/><text class="t-dim" x="472" y="127" text-anchor="middle">1600</text>
+            <line class="ax" x1="528" y1="106" x2="528" y2="111"/><text class="t-dim" x="528" y="127" text-anchor="middle">1800</text>
+            <line class="ax" x1="584" y1="106" x2="584" y2="111"/><text class="t-dim" x="584" y="127" text-anchor="middle">2000</text>
+            <line class="ax" x1="640" y1="106" x2="640" y2="111"/><text class="t-dim" x="640" y="127" text-anchor="middle">2200</text>
+            <line class="ax" x1="696" y1="106" x2="696" y2="111"/><text class="t-dim" x="696" y="127" text-anchor="middle">2400</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>рис. 2: каждый лидер создаёт блоки 4 слота подряд. Ось времени в миллисекундах.</figcaption>
+    </figure>
+
+    <h3>4.2 Параллельное выполнение</h3>
+    <p>Каждая транзакция заранее говорит, какие аккаунты она будет менять. Транзакции, у которых нет общих аккаунтов для записи, могут выполняться одновременно на разных ядрах процессора:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Tx</th><th>Перевод</th><th>Аккаунты для записи</th><th>Выполняется</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>Ана → Луис</td><td>Ана, Луис</td><td>параллельно с B</td></tr>
+        <tr><td>B</td><td>Марта → Педро</td><td>Марта, Педро</td><td>параллельно с A</td></tr>
+        <tr><td>C</td><td>Луис → Марта</td><td>Луис, Марта</td><td>после A и B (общие аккаунты с обеими)</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>4.3 Голосование с Alpenglow</h3>
+    <p>С <strong>21 октября 2026 года</strong> Solana использует протокол консенсуса <strong>Alpenglow</strong>. Его часть для голосования, <strong>Votor</strong>, работает так:</p>
+    <ol>
+      <li>Валидаторы отправляют голоса за блок <strong>прямо друг другу</strong>. Голоса больше не являются транзакциями внутри блоков.</li>
+      <li>Голоса собирают в <strong>сертификат</strong>: короткое доказательство, что определённая доля стейка проголосовала за блок.</li>
+      <li>Если в первом раунде за блок голосуют валидаторы, у которых минимум <strong>80%</strong> стейка, блок становится окончательным.</li>
+      <li>Если нет, его может сделать окончательным второй раунд с порогом <strong>60%</strong>.</li>
+    </ol>
+    <p>Цель — около <strong>150 мс</strong> от блока до финальности. Старому протоколу, TowerBFT, нужно было около 12.8 секунды.</p>
+    <div class="note warn">
+      <span class="t">[!] старые уроки устарели</span>
+      <p>В руководствах, написанных до октября 2026 года, часто говорят, что главная причина скорости Solana — <strong>Proof of History</strong> (PoH). PoH — это цепочка хешей SHA-256, которую используют как часы, чтобы записать порядок событий. С Alpenglow PoH больше не задаёт темп создания блоков. Ещё в этих руководствах время слота 400 мс, а сейчас оно 200 мс.</p>
+    </div>
+
+    <h2 id="s5" data-short="практика"><span class="n">05</span>Практика: ваш первый перевод в devnet</h2>
+    <p>У Solana есть несколько сетей:</p>
+    <div class="tbl"><table>
+      <thead><tr><th>Сеть</th><th>Для чего</th><th>У SOL есть реальная цена?</th></tr></thead>
+      <tbody>
+        <tr><td>Mainnet</td><td>Рабочая сеть</td><td>Да</td></tr>
+        <tr><td>Devnet</td><td>Тесты и разработка</td><td>Нет</td></tr>
+      </tbody>
+    </table></div>
+    <p>Мы будем использовать <strong>devnet</strong>, поэтому вы не потратите настоящие деньги. Сначала установите Solana CLI по официальной инструкции: <a href="https://solana.com/docs/intro/installation" target="_blank" rel="noopener">solana.com/docs/intro/installation</a>.</p>
+
+    <h4>1. Создайте пару ключей</h4>
+    <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana-keygen new --outfile ~/my-wallet.json</pre></div>
+
+    <h4>2. Настройте CLI на devnet и на ваш кошелёк</h4>
+    <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana config set --url devnet --keypair ~/my-wallet.json</pre></div>
+
+    <h4>3. Покажите ваш адрес (публичный ключ)</h4>
+    <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana address</pre></div>
+
+    <h4>4. Попросите тестовые SOL</h4>
+    <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana airdrop 1</pre></div>
+    <div class="note">
+      <span class="t">[i] если airdrop не работает</span>
+      <p>Кран (faucet) devnet ограничивает число запросов. Тогда используйте веб-кран: <a href="https://faucet.solana.com" target="_blank" rel="noopener">faucet.solana.com</a>.</p>
+    </div>
+
+    <h4>5. Проверьте баланс</h4>
+    <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana balance
+<span class="c"># 1 SOL</span></pre></div>
+
+    <h4>6. Отправьте 0.1 SOL на другой адрес</h4>
+    <div class="code"><div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana transfer &lt;RECIPIENT_ADDRESS&gt; 0.1 --allow-unfunded-recipient</pre></div>
+    <p>Опция <code>--allow-unfunded-recipient</code> позволяет отправить SOL на адрес, которого ещё нет в сети.</p>
+    <p>Команда возвращает <strong>подпись транзакции</strong>. Найдите её в <a href="https://explorer.solana.com/?cluster=devnet" target="_blank" rel="noopener">Solana Explorer (devnet)</a>, чтобы увидеть транзакцию, её аккаунты и комиссию.</p>
+
+    <h2 id="s6" data-short="итог"><span class="n">06</span>Итог</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Понятие</th><th>В одном предложении</th></tr></thead>
+      <tbody>
+        <tr><td>Блокчейн</td><td>База данных, копии которой есть на многих компьютерах, и записи в ней нельзя изменить.</td></tr>
+        <tr><td>Solana</td><td>Публичный блокчейн, который делает ставку на скорость и низкие комиссии.</td></tr>
+        <tr><td>SOL / лампорт</td><td>Своя валюта сети и её самая маленькая единица (1 SOL = 10⁹ лампортов).</td></tr>
+        <tr><td>Аккаунт</td><td>Единица, где хранится всё: балансы, данные и программы.</td></tr>
+        <tr><td>Публичный / приватный ключ</td><td>Ваш адрес / ваша подпись. Приватный ключ никому не дают.</td></tr>
+        <tr><td>Транзакция</td><td>Подписанный запрос с одной или несколькими инструкциями.</td></tr>
+        <tr><td>Программа</td><td>Код, который работает в сети и меняет аккаунты.</td></tr>
+        <tr><td>Валидатор</td><td>Компьютер, который создаёт блоки и голосует за них.</td></tr>
+        <tr><td>Alpenglow</td><td>Протокол консенсуса Solana с октября 2026 года, цель — финальность за ~150 мс.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Что почитать</h3>
+    <ul>
+      <li><a href="https://solana.com/docs" target="_blank" rel="noopener">solana.com/docs</a>: официальная документация</li>
+      <li><a href="https://solana.com/upgrades/alpenglow" target="_blank" rel="noopener">solana.com/upgrades/alpenglow</a>: обновление Alpenglow</li>
+      <li><a href="https://explorer.solana.com" target="_blank" rel="noopener">explorer.solana.com</a>: смотрите настоящие транзакции</li>
+    </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>

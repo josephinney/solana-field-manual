@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Как писать более безопасные программы · Solana Field Manual</title>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="alternate" hreflang="en" href="https://josephinney.github.io/solana-field-manual/articles/09-writing-safer-programs.html">
+<link rel="alternate" hreflang="ru" href="https://josephinney.github.io/solana-field-manual/ru/articles/09-writing-safer-programs.html">
+<link rel="alternate" hreflang="x-default" href="https://josephinney.github.io/solana-field-manual/articles/09-writing-safer-programs.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/base.css">
+<link rel="stylesheet" href="../../css/layout.css">
+<link rel="stylesheet" href="../../css/components.css">
+</head>
+<body data-base="../../" data-root="../" data-page="09">
+<div class="layout">
+  <aside class="side" id="sidebar" aria-label="Оглавление сайта"></aside>
+
+  <main class="content">
+    <article class="article">
+      <p class="meta">~/manual/09-writing-safer-programs.txt</p>
+      <h1>Как писать более безопасные программы</h1>
+      <p class="lead">Программа Solana публична. Её может вызвать кто угодно, и тот, кто вызывает, сам решает, какие аккаунты попадут в транзакцию. Большинство багов безопасности в программах Solana появляются, когда программа доверяет аккаунту, который никто не проверил. В этой статье мы возьмём маленькую программу на Anchor и покажем, какую атаку останавливает каждая её проверка.</p>
+      <ul class="meta-list">
+        <li><span class="k">уровень</span>средний</li>
+        <li><span class="k">что нужно знать</span>умение читать простой код на Anchor</li>
+        <li><span class="k">время</span>~10 мин</li>
+        <li><span class="k">инструменты</span>Anchor 1.2.2</li>
+      </ul>
+      <hr>
+
+      <h2 id="s1" data-short="главная идея"><span class="n">01</span>Никогда не доверяйте аккаунтам, которые получаете</h2>
+      <p>Каждая транзакция Solana перечисляет аккаунты, которые будут использовать её инструкции, и этот список пишет тот, кто вызывает. Ваша программа не может считать, что аккаунт с именем <code>counter</code> — это правда нужный счётчик, или что аккаунт с именем <code>user</code> правда согласился на вызов. Программа должна это проверить. Каждая пропущенная проверка — это дверь, которую кто-то может открыть.</p>
+      <p>В примерах используется программа-счётчик на Anchor. У каждого кошелька свой счётчик. Он хранится в аккаунте, адрес которого — это PDA, вычисленный из слова <code>"counter"</code> и адреса кошелька. Инструкция <code>initialize</code> создаёт счётчик, а <code>increment</code> прибавляет к нему единицу. Вот аккаунты, которые получает <code>increment</code>:</p>
+
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[derive(Accounts)]
+pub struct Increment&lt;&#x27;info&gt; {
+    pub user: Signer&lt;&#x27;info&gt;,
+    #[account(
+        mut,
+        seeds = [b&quot;counter&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub counter: Account&lt;&#x27;info, Counter&gt;,
+}</pre>
+      </div>
+
+      <p>Это похоже на простой список аккаунтов, но почти каждая строка — это проверка безопасности. Anchor читает эти объявления и пишет код, который проверяет их до запуска вашей инструкции. Если хотя бы одна проверка не проходит, транзакция останавливается и ничего не меняется.</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 254" role="img" aria-labelledby="f91-t"><title id="f91-t">Каждая строка аккаунтов Increment — это проверка. Signer не даёт действовать за кошелёк без его подписи, Account не пускает фальшивые аккаунты других программ, а seeds не дают передать чужой счётчик.</title><defs><marker id="f91-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f91-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f91-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><text class="t-dim" x="8" y="16">проверка в коде</text><text class="t-dim" x="424" y="16">какую атаку она останавливает</text><rect class="box" x="8" y="28" width="330" height="58"/><text class="t-code" x="20" y="53">user: Signer&lt;'info&gt;</text><text class="t-dim" x="20" y="72">кошелёк подписал</text><path class="ln-fg" d="M338,57 H411" marker-end="url(#f91-fg)"/><rect class="box dim" x="414" y="28" width="298" height="58"/><path class="ln-red solid" d="M427,50 L441,64 M441,50 L427,64"/><text x="454" y="53">действовать за кошелёк</text><text x="454" y="71">без его подписи</text><rect class="box" x="8" y="102" width="330" height="58"/><text class="t-code" x="20" y="127">counter: Account&lt;'info, Counter&gt;</text><text class="t-dim" x="20" y="146">владелец и тип</text><path class="ln-fg" d="M338,131 H411" marker-end="url(#f91-fg)"/><rect class="box dim" x="414" y="102" width="298" height="58"/><path class="ln-red solid" d="M427,124 L441,138 M441,124 L427,138"/><text x="454" y="127">фальшивый аккаунт</text><text x="454" y="145">от другой программы</text><rect class="box" x="8" y="176" width="330" height="58"/><text class="t-code" x="20" y="201">seeds = ["counter", user], bump</text><text class="t-dim" x="20" y="220">правильный адрес</text><path class="ln-fg" d="M338,205 H411" marker-end="url(#f91-fg)"/><rect class="box dim" x="414" y="176" width="298" height="58"/><path class="ln-red solid" d="M427,198 L441,212 M441,198 L427,212"/><text x="454" y="201">передать чужой</text><text x="454" y="219">счётчик</text></svg>
+        </div>
+        <figcaption>рис. 1: три строки, три проверки.</figcaption>
+      </figure>
+
+      <h2 id="s2" data-short="кто подписал"><span class="n">02</span>Проверяйте, кто подписал</h2>
+      <p>Если объявить <code>user</code> как <code>Signer</code>, транзакция должна содержать подпись этого кошелька. Чтобы понять, почему это важно, представьте ту же структуру с <code>UncheckedAccount</code> — типом, который принимает любой аккаунт и ничего не проверяет:</p>
+
+      <div class="code">
+        <div class="label"><span>rust · небезопасная версия, не используйте</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[derive(Accounts)]
+pub struct Increment&lt;&#x27;info&gt; {
+    /// CHECK: ничто не проверяет, что этот кошелёк подписал
+    pub user: UncheckedAccount&lt;&#x27;info&gt;,
+    #[account(
+        mut,
+        seeds = [b&quot;counter&quot;, user.key().as_ref()],
+        bump
+    )]
+    pub counter: Account&lt;&#x27;info, Counter&gt;,
+}</pre>
+      </div>
+
+      <p>С этой версией Боб может собрать транзакцию, которая передаёт адрес Аны как <code>user</code>, без её подписи. Seeds указали бы на счётчик Аны, поэтому проверка адреса прошла бы, и Боб менял бы счётчик Аны. С <code>Signer</code> транзакцию отклонят, потому что только Ана может сделать свою подпись.</p>
+      <p>Anchor делает так, чтобы эту ошибку было трудно сделать случайно. Прежде чем скомпилировать программу с <code>UncheckedAccount</code>, он требует комментарий, который начинается с <code>///&nbsp;CHECK:</code> и объясняет, почему аккаунт безопасен. Если комментария нет, <code>anchor build</code> останавливается с ошибкой. Когда пишете такой комментарий, перечитайте его и спросите себя, правда ли это.</p>
+
+      <h2 id="s3" data-short="чей аккаунт"><span class="n">03</span>Проверяйте, чей это аккаунт</h2>
+      <p>Если объявить <code>counter</code> как <code>Account&lt;'info, Counter&gt;</code>, добавятся ещё две проверки. Первая: аккаунт должен принадлежать этой программе, то есть его <strong>владелец</strong> (owner) должен быть адресом программы. Вторая: первые 8 байт должны быть <strong>дискриминатором</strong> <code>Counter</code> — меткой, которую Anchor пишет, когда создаёт аккаунт этого типа.</p>
+      <p>Без этих проверок кто-то мог бы создать аккаунт другой программой, положить туда любые данные и передать его как счётчик. В этой программе seeds уже фиксируют адрес, но многие аккаунты — не PDA, например аккаунт настроек или источник цен. Для таких аккаунтов именно проверки владельца и типа не пускают фальшивый аккаунт. Если одна из них не проходит, Anchor отвечает <code>AccountOwnedByWrongProgram</code> или <code>AccountDiscriminatorMismatch</code>.</p>
+
+      <h2 id="s4" data-short="правильный адрес"><span class="n">04</span>Проверяйте, что это нужный аккаунт</h2>
+      <p>Аккаунт может принадлежать вашей программе и быть настоящим <code>Counter</code>, но всё равно быть не тем. Счётчик Аны и счётчик Боба одинаково хорошо проходят проверки из предыдущего раздела. Различает их адрес, и именно его проверяют <code>seeds</code> и <code>bump</code>:</p>
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>seeds = [b"counter", user.key().as_ref()],
+bump</pre>
+      </div>
+      <p>Anchor вычисляет PDA от <code>"counter"</code> и адреса кошелька, который подписал, и сравнивает его с полученным аккаунтом. Если подписывает Боб, а передаёт счётчик Аны, два адреса не совпадают:</p>
+
+      <figure class="fig">
+        <div class="wrap">
+          <svg viewBox="0 0 720 230" role="img" aria-labelledby="f92-t"><title id="f92-t">Боб подписывает и передаёт счётчик Аны. Anchor вычисляет PDA от counter и адреса Боба, получает другой адрес и отклоняет транзакцию с ошибкой ConstraintSeeds.</title><defs><marker id="f92-fg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-fg" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f92-am" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk" d="M0,0 L8,4 L0,8 z"/></marker><marker id="f92-dim" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dim" d="M0,0 L8,4 L0,8 z"/></marker></defs><rect class="box" x="8" y="20" width="320" height="128"/><text class="t-hi" x="20" y="44">ТРАНЗАКЦИЯ ОТ БОБА</text><line class="sep" x1="8" y1="54" x2="328" y2="54"/><text class="t-dim" x="20" y="78">подписал</text><text x="120" y="78">Боб 5C8y…v7Jg</text><text class="t-dim" x="20" y="102">counter</text><text class="t-am" x="120" y="102">2GUZ…XprM</text><text class="t-dim" x="120" y="122">(счётчик Аны)</text><path class="ln-fg" d="M328,84 H389" marker-end="url(#f92-fg)"/><rect class="box" x="392" y="20" width="320" height="128"/><text class="t-hi" x="404" y="44">ANCHOR ПРОВЕРЯЕТ SEEDS</text><line class="sep" x1="392" y1="54" x2="712" y2="54"/><text class="t-dim" x="404" y="78">ожидается</text><text x="494" y="78">PDA от ["counter", Боб]</text><text x="494" y="98">= 7nqb…TJbu</text><text class="t-dim" x="404" y="126">получено</text><text class="t-am" x="494" y="126">2GUZ…XprM</text><path class="ln-red solid" d="M199,179 L213,193 M213,179 L199,193"/><text class="t-red" x="226" y="191">7nqb…TJbu ≠ 2GUZ…XprM</text><text class="t-dim" x="360" y="216" text-anchor="middle">ConstraintSeeds: транзакция останавливается, число не меняется</text></svg>
+        </div>
+        <figcaption>рис. 2: Боб пытается использовать счётчик Аны.</figcaption>
+      </figure>
+
+      <p>Хорошая привычка — написать тест на эту атаку. Так вы знаете, что проверка работает и будет работать, когда код изменится. Этот тест создаёт второй кошелёк и пытается с его помощью увеличить счётчик первого кошелька. Он лежит в тестовом файле на TypeScript, где <code>program</code> — это клиент программы, а <code>counter</code> — адрес счётчика первого кошелька:</p>
+
+      <div class="code">
+        <div class="label"><span>typescript · tests/counter.ts</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>import { expect } from &quot;chai&quot;;
+
+it(&quot;does not let another wallet use this counter&quot;, async () =&gt; {
+  // Второй кошелёк, который пытается увеличить счётчик этого кошелька
+  const other = anchor.web3.Keypair.generate();
+
+  let failure: anchor.AnchorError | undefined;
+  try {
+    await program.methods
+      .increment()
+      .accountsPartial({ user: other.publicKey, counter })
+      .signers([other])
+      .rpc();
+  } catch (err) {
+    failure = err as anchor.AnchorError;
+  }
+
+  console.log(&quot;    error:     &quot;, failure?.error.errorCode.code);
+  console.log(&quot;    message:   &quot;, failure?.error.errorMessage);
+  expect(failure?.error.errorCode.code).to.equal(&quot;ConstraintSeeds&quot;);
+});</pre>
+      </div>
+
+      <p>Тест проходит, когда транзакция не проходит с правильной ошибкой. <code>ConstraintSeeds</code> — это ошибка, которую Anchor возвращает, когда аккаунт не совпадает со своими seeds:</p>
+
+      <figure class="term">
+        <div class="term-bar"><span>экран 1</span><span>пример вывода</span></div>
+<pre><span class="pr">$</span> <span class="cmd">anchor test</span>
+<span class="pr">…сборка, запуск локальной сети и размещение…</span>
+
+  counter
+    initialize: 3Jx8kR2v…Wq2P
+    increment:  5Tn1aHc9…Vb7c
+    counter:    2GUZnNiyErGJRXUCzG7DPZ45YEkPEWt1o75hoZrJXprM
+    count:      1
+    ✔ creates and increments the counter (1250ms)
+    error:      <span class="hl">ConstraintSeeds</span>          <span class="ann">← программа отказала другому кошельку</span>
+    message:    A seeds constraint was violated
+    ✔ does not let another wallet use this counter (412ms)  <span class="ann">← ✔: атака не удалась</span>
+
+
+  <span class="hl">2 passing</span> (2s)</pre>
+        <figcaption>тест в локальной сети. Второй тест проходит, потому что атака не удаётся.</figcaption>
+      </figure>
+
+      <div class="note">
+        <span class="t">[i] тесты, которые должны падать</span>
+        <p>Естественно тестировать, что программа делает то, что должна. Но так же важно тестировать, что она отказывает там, где должна отказать: нет подписи, чужой аккаунт, слишком большая сумма. Атакующие пробуют именно такие случаи.</p>
+      </div>
+
+      <h2 id="s5" data-short="числа"><span class="n">05</span>Осторожно с числами</h2>
+      <p>В <code>u64</code> помещаются числа примерно до 18 квинтиллионов. Если результат вычисления больше этого лимита, происходит <strong>переполнение</strong> (overflow), а если вычитание уходит ниже нуля — антипереполнение (underflow). Без защиты результат «перескакивает»: максимум плюс один становится 0, а 0 минус один становится максимумом. В программе, которая хранит балансы, так маленький баланс может стать огромным.</p>
+      <p>В проектах Anchor есть настройка в <code>Cargo.toml</code>, которая превращает такие случаи в ошибки:</p>
+      <div class="code">
+        <div class="label"><span>toml · Cargo.toml</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>[profile.release]
+overflow-checks = true</pre>
+      </div>
+      <p>Не выключайте её. С ней <code>count += 1</code> останавливает транзакцию вместо «перескока», но ошибка не говорит, что пошло не так. Сделать намерение понятным можно через <code>checked_add</code>. Эта функция возвращает <code>None</code> (так Rust говорит, что значения нет), когда результат не помещается. Потом вы превращаете это в ошибку с понятным именем:</p>
+
+      <div class="code">
+        <div class="label"><span>rust</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>pub fn increment(ctx: Context&lt;Increment&gt;) -&gt; Result&lt;()&gt; {
+    let counter = &amp;mut ctx.accounts.counter;
+    counter.count = counter.count.checked_add(1).ok_or(CounterError::Overflow)?;
+    msg!(&quot;Counter is now {}&quot;, counter.count);
+    Ok(())
+}
+
+#[error_code]
+pub enum CounterError {
+    #[msg(&quot;The counter reached its maximum value&quot;)]
+    Overflow,
+}</pre>
+      </div>
+
+      <p>Счётчик на практике никогда не дойдёт до лимита, но этот же шаблон защищает любые вычисления с балансами, ценами или комиссиями. Используйте <code>checked_sub</code> для вычитания, <code>checked_mul</code> для умножения и <code>checked_div</code> для деления.</p>
+
+      <h2 id="s6" data-short="создавать один раз"><span class="n">06</span>Создавайте каждый аккаунт только один раз</h2>
+      <p>Инструкция <code>initialize</code> создаёт счётчик через <code>init</code> и ставит <code>count</code> в 0. Если кто-то снова вызовет её для того же кошелька, <code>init</code> не пройдёт, потому что аккаунт уже есть, и число в безопасности.</p>
+      <p>В Anchor есть ещё <code>init_if_needed</code>: он создаёт аккаунт, только если его ещё нет, а иначе использует существующий. Это удобно, но в этой программе это был бы баг:</p>
+
+      <div class="code">
+        <div class="label"><span>rust · initialize с init_if_needed, здесь не используйте</span><button class="copy" type="button" data-raw>копировать</button></div>
+<pre>#[account(
+    init_if_needed,
+    payer = user,
+    space = 8 + Counter::INIT_SPACE,
+    seeds = [b&quot;counter&quot;, user.key().as_ref()],
+    bump
+)]
+pub counter: Account&lt;&#x27;info, Counter&gt;,</pre>
+      </div>
+
+      <p>С этой версией второй вызов <code>initialize</code> не упадёт. Он выполнится на существующем счётчике и снова поставит <code>count</code> в 0. Это называется багом <strong>повторной инициализации</strong> (reinitialization). В программе, которая хранит, кто чем владеет, он может позволить кому-то перезаписать уже существующие данные. Поэтому Anchor принимает <code>init_if_needed</code>, только если вы включите функцию <code>init-if-needed</code> в <code>Cargo.toml</code>. Если используете её, убедитесь, что инструкция не перезаписывает данные, когда аккаунт уже есть.</p>
+
+      <h2 id="s7" data-short="кто может менять"><span class="n">07</span>Знайте, кто может менять вашу программу</h2>
+      <p>Когда вы размещаете программу, кошелёк, который её размещает, становится её <strong>upgrade authority</strong> — единственным адресом, который потом может заменить её код. Кто управляет этим ключом, тот управляет программой. Поэтому берегите его так же, как кошелёк со средствами. Посмотреть, кто это, можно так:</p>
+
+      <div class="code">
+        <div class="label"><span>bash</span><button class="copy" type="button">копировать</button></div>
+<pre>solana program show &lt;PROGRAM_ID&gt;</pre>
+      </div>
+
+      <p>Проекты с настоящими деньгами обычно передают upgrade authority мультиподписи (multisig) — аккаунту, которому для действия нужны подписи нескольких людей. Когда программа готова, её можно сделать окончательной, и после этого никто не сможет её изменить или закрыть:</p>
+
+      <div class="code">
+        <div class="label"><span>bash · нельзя отменить</span><button class="copy" type="button">копировать</button></div>
+<pre>solana program set-upgrade-authority &lt;PROGRAM_ID&gt; --final</pre>
+      </div>
+
+      <div class="note crit">
+        <span class="t">[!] --final нельзя отменить</span>
+        <p>Когда программа окончательная, исправить в ней баг невозможно. Используйте это, только если уверены, что код готов.</p>
+      </div>
+
+      <h2 id="s8" data-short="перед настоящими деньгами"><span class="n">08</span>Перед работой с настоящими деньгами</h2>
+      <p>Проверки из этой статьи закрывают самые частые ошибки, но это не гарантия. Прежде чем программа будет хранить чужие средства, напишите тесты на каждый случай, который должен падать, попросите других разработчиков проверить код и закажите профессиональный <strong>аудит</strong> (audit) — независимую проверку от команды, которая специально ищет уязвимости. Даже в проверенных программах могут быть баги. Поэтому некоторые проекты ещё и ограничивают, сколько денег новая программа может хранить в первые недели.</p>
+
+      <h2 id="s9" data-short="итог"><span class="n">09</span>Итог</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>В коде</th><th>Что останавливает</th></tr></thead>
+        <tbody>
+          <tr><td><code>Signer</code></td><td>Действия за кошелёк без его подписи.</td></tr>
+          <tr><td><code>Account&lt;'info, T&gt;</code></td><td>Аккаунты другой программы или с данными другого типа.</td></tr>
+          <tr><td><code>seeds, bump</code></td><td>Передачу чужого аккаунта правильного типа.</td></tr>
+          <tr><td><code>overflow-checks</code>, <code>checked_add</code></td><td>Числа, которые «перескакивают» через свой лимит.</td></tr>
+          <tr><td><code>init</code></td><td>Создание аккаунта два раза и стирание его данных.</td></tr>
+          <tr><td><code>///&nbsp;CHECK:</code></td><td>Забыть, почему непроверенный аккаунт безопасен.</td></tr>
+          <tr><td>upgrade authority</td><td>Потерю контроля над тем, кто может менять код.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Правило за всеми ними одно. Аккаунты выбирает тот, кто вызывает. Поэтому каждый аккаунт должен доказать, что он именно тот, которого ждёт ваша программа, прежде чем ваш код ему поверит.</p>
+
+      <h3>Источники</h3>
+      <ul class="meta">
+        <li><a href="https://www.anchor-lang.com/docs/references/account-types" target="_blank" rel="noopener">Anchor: типы аккаунтов</a></li>
+        <li><a href="https://www.anchor-lang.com/docs/references/account-constraints" target="_blank" rel="noopener">Anchor: ограничения аккаунтов</a></li>
+        <li><a href="https://solana.com/docs/programs/deploying" target="_blank" rel="noopener">Solana: размещение программ</a></li>
+        <li><a href="https://docs.anza.xyz/cli/examples/deploy-a-program" target="_blank" rel="noopener">Anza: размещение программы (upgrade authority)</a></li>
+      </ul>
+    </article>
+
+    <hr>
+    <nav class="pager" id="pager" aria-label="Предыдущая и следующая"></nav>
+    <hr>
+    <footer id="site-footer"></footer>
+  </main>
+</div>
+
+<script src="../data/articles.js" defer></script>
+<script src="../../data/i18n.js" defer></script>
+<script src="../../js/helpers/clock.js" defer></script>
+<script src="../../js/helpers/lang.js" defer></script>
+<script src="../../js/helpers/sidebar.js" defer></script>
+<script src="../../js/helpers/footer.js" defer></script>
+<script src="../../js/helpers/scroll-spy.js" defer></script>
+<script src="../../js/helpers/copy-code.js" defer></script>
+<script src="../../js/helpers/highlight.js" defer></script>
+<script src="../../js/helpers/glossary-filter.js" defer></script>
+<script src="../../js/main.js" defer></script>
+</body>
+</html>
