@@ -94,7 +94,7 @@ window.SITE = {
       nav: 'first program',
       file: 'articles/08-first-program-anchor.html',
       status: 'published',
-      level: 'beginner',
+      level: 'intermediate',
       minutes: 30
     },
     {
@@ -103,7 +103,7 @@ window.SITE = {
       nav: 'safer programs',
       file: 'articles/09-writing-safer-programs.html',
       status: 'published',
-      level: 'beginner',
+      level: 'intermediate',
       minutes: 10
     },
     {

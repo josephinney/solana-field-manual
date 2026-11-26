@@ -41,7 +41,7 @@ window.GLOSSARY = [
   ['Fee payer', 'The first signer of a transaction, who pays its network fee.', 'fundamentals'],
   ['Finality', 'Point after which a transaction can no longer be reversed.', 'consensus'],
   ['Firedancer', 'Validator client built from scratch in C by Jump Crypto, independent from Agave.', 'consensus'],
-  ['Frankendancer', 'Hybrid validator client: Firedancer\u2019s networking and block production with Agave\u2019s execution and consensus.', 'consensus'],
+  ['Frankendancer', 'Former hybrid validator client that combined Firedancer\u2019s networking with Agave\u2019s execution and consensus. It was retired when Alpenglow went live in October 2026.', 'consensus'],
   ['Freeze authority', 'Address allowed to freeze token accounts of a mint, so they cannot send or receive.', 'applications'],
   ['Hardware wallet', 'Dedicated device that keeps your private key and asks you to confirm each signature on its own screen.', 'fundamentals'],
   ['Hash', 'Fixed-length code calculated from data. Any change in the data produces a different hash.', 'fundamentals'],

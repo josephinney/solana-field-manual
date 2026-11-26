@@ -75,15 +75,15 @@
       <ul>
         <li><strong>Agave</strong>, maintained by Anza and written in Rust. It is the original client, and many validators
           run modified versions of it, such as Jito-Solana.</li>
-        <li><strong>Firedancer</strong>, built by Jump Crypto from scratch in C. Its hybrid version,
-          <strong>Frankendancer</strong>, combines Firedancer's networking and block production with Agave's execution and
-          consensus, and the fully independent Firedancer is being adopted gradually.</li>
+        <li><strong>Firedancer</strong>, built by Jump Crypto from scratch in C and independent from Agave. It runs on
+          mainnet with support for Alpenglow. Its earlier hybrid version, <strong>Frankendancer</strong>, was retired
+          when Alpenglow went live.</li>
         <li><strong>Sig</strong>, built by Syndica in Zig and focused on reading data quickly. It is still in
           development.</li>
       </ul>
       <p>The skills this path asks for are systems programming in Rust, C or Zig, Linux, networking and a good
-        understanding of performance. Running a validator on mainnet also requires powerful hardware and SOL to pay for its
-        votes, so most people start by watching the network from the command line and later practice on testnet, the
+        understanding of performance. Running a validator on mainnet also requires powerful hardware and SOL for the admission ticket it pays every
+        epoch, so most people start by watching the network from the command line and later practice on testnet, the
         network where validators test new versions.</p>
       <p>A first step needs nothing but the Solana CLI. These commands ask the network about its current epoch and its
         validators:</p>
@@ -199,7 +199,7 @@ balance: <span class="hl">2</span> SOL               <span class="ann">← 2,000
       <h3>Consensus</h3>
       <ul>
         <li><a href="https://docs.anza.xyz/" target="_blank" rel="noopener">Anza docs</a>: the Agave client, running a validator and the CLI.</li>
-        <li><a href="https://docs.firedancer.io/" target="_blank" rel="noopener">Firedancer docs</a>: Frankendancer and Firedancer for operators.</li>
+        <li><a href="https://docs.firedancer.io/" target="_blank" rel="noopener">Firedancer docs</a>: running Firedancer as an operator.</li>
         <li><a href="https://docs.syndica.io/sig" target="_blank" rel="noopener">Sig docs</a>: the Zig client and its goals.</li>
       </ul>
       <h3>Applications</h3>
